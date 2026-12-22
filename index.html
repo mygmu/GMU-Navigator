@@ -20,6 +20,7 @@
    Positions use the grid of the Fire Evacuation Plan (x to the right,
    y down, main entrance at the bottom).
    box  = [left, top, right, bottom]      door = [x, y]
+   open:1 = an open area without walls.   desk:1 = a counter instead of a room.
    screen = side of a hall where the screen is: top, right, bottom or left (optional).
    Lines marked CHECK had a label that was hard to read on the photo.
    ====================================================================== */
@@ -141,9 +142,9 @@ const CAMPUS = {
 
   /* ---------- Facilities ---------- */
   {id:"library", name:"Library Block Entrance", short:"Library", type:"facility", zone:3, pin:[998,1040], door:[998,1040], also:"books"},
-  {id:"reception", name:"Reception", type:"facility", zone:1, box:[995,1496,1024,1504], door:[1010,1495], also:"help desk information"},
-  {id:"admin-lobby", name:"Admin Block Lobby", short:"Lobby", type:"facility", zone:1, box:[967,1504,1031,1561], door:[967,1532]},
-  {id:"waiting", name:"Admin Waiting Area", short:"Waiting", type:"facility", zone:1, box:[984,1395,1050,1406], door:[1010,1406]},
+  {id:"reception", desk:1, name:"Reception", type:"facility", zone:1, box:[995,1496,1024,1504], door:[1010,1505], also:"help desk information"},
+  {id:"admin-lobby", open:1, name:"Admin Block Lobby", short:"Lobby", type:"facility", zone:1, box:[967,1504,1031,1561], door:[967,1532]},
+  {id:"waiting", open:1, name:"Admin Waiting Area", short:"Waiting", type:"facility", zone:1, box:[984,1395,1050,1406], door:[1010,1406]},
   {id:"cafe", name:"Blends & Brews Express", short:"Blends & Brews", type:"facility", zone:2, box:[1114,1190,1173,1274], door:[1170,1274], also:"coffee cafe food canteen"},
   {id:"common-male", name:"Male Common Room", type:"facility", zone:2, box:[1187,1190,1245,1274], door:[1195,1274], also:"boys"},
   {id:"common-female", name:"Female Common Room", type:"facility", zone:1, box:[811,1194,883,1278], door:[821,1278], also:"girls ladies"},
@@ -186,7 +187,7 @@ const CAMPUS = {
     [[640,1291],[1358,1291]],                                      /* main corridor */
     [[912,1291],[912,1412],[971,1412],[971,1484],[962,1498],[962,1570],[1002,1570],[1002,1622]],
     [[912,1412],[868,1412]], [[971,1412],[1045,1412]],
-    [[962,1498],[930,1490]], [[962,1570],[935,1570]], [[971,1484],[1048,1490],[1048,1570],[1002,1570]],
+    [[962,1498],[930,1490]], [[962,1570],[935,1570]], [[1002,1570],[1002,1512],[962,1512]],   /* straight through the lobby */ [[971,1484],[1048,1490],[1048,1570],[1002,1570]],
     [[640,948],[596,948]], [[1358,948],[1402,948]],
     [[998,1002],[938,1002],[938,1013],[955,1013]], [[998,1003],[1041,1003]],[[1036,1003],[1036,1014],[1064,1014]],
     [[640,987],[694,987]], [[1358,985],[1291,985]],
@@ -478,7 +479,7 @@ let DPR=1;function size(){W=innerWidth;H=innerHeight;DPR=Math.min(2.5,devicePixe
 const mixc=(h,t,a)=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=[1,3,5].map(i=>parseInt(t.slice(i,i+2),16));return"rgb("+n.map((v,i)=>Math.round(v+(m[i]-v)*a)).join(",")+")";};
 const FLOORC={1:"#FFF6EC",2:"#F3F9EC",3:"#F1F4FD"},ROOMC={1:"#FCE2C8",2:"#DCEECD",3:"#DAE0FB"},HALLC={1:"#F8B878",2:"#A3D083",3:"#A2B0F4"},PLAINC="#E7EAF0",SELC="#8E1B2D";
 let SOLID=[];
-function paint(){SOLID=C.plain.map(b=>({b,c:PLAINC})).concat(R.flatMap(r=>boxes(r).map(b=>({b,r,c:r.type==="hall"?HALLC[r.zone]:ROOMC[r.zone]}))));
+function paint(){SOLID=C.plain.map(b=>({b,c:PLAINC})).concat(R.filter(r=>!r.open&&!r.desk).flatMap(r=>boxes(r).map(b=>({b,r,c:r.type==="hall"?HALLC[r.zone]:ROOMC[r.zone]}))));
   for(const o of SOLID){const b=o.b;o.i=[b[0]+.9,b[1]+.9,b[2]-.9,b[3]-.9];o.side=[mixc(o.c,"#5B6888",.2),mixc(o.c,"#5B6888",.3),mixc(o.c,"#5B6888",.42)];}draw();}
 const wide=()=>innerWidth>=860;
 function free(){const s=$("#sheet").getBoundingClientRect(),bn=$("#banner"),top=bn.hidden?66:bn.getBoundingClientRect().bottom+8;
@@ -573,24 +574,28 @@ function scene(){CAM=cam(V);const k=V.k;g2.setTransform(DPR,0,0,DPR,0,0);taken=[
   if(rt)road(1);
   const h=V.pit>.03?WALL:0,sel=S.view==="place"?S.place:S.view==="home"||S.view==="locate"?null:S.to;
   const op=openness(),my=meShown()&&mine(),isHall=o=>op>0&&o.r&&(o.r.type==="hall"||o.r===my);
+  const H3=h;
   if(h)for(const o of SOLID)if((o.r!==sel||!sel)&&!(op>=1&&isHall(o)))solid(o,h,null,o.side);
+  for(const r of R)if(r.desk){const b=r.box,on=r===sel;if(V.pit>.03)box3([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],7,on?SELC:"#C99A68",on?"#641020":"#8E653C");else{g2.fillStyle=on?SELC:"#C99A68";poly(quad(b));}}
+    else if(r.open&&r===sel){g2.fillStyle="rgba(142,27,45,.16)";poly(quad(r.box));}
   if(op>0){const vv=o=>(o.b[0]+o.b[2]-2*V.cx)*Math.sin(V.rot)+(o.b[1]+o.b[3]-2*V.cy)*Math.cos(V.rot);for(const o of SOLID.filter(isHall).sort((a,b)=>vv(a)-vv(b)))hall(o,o.r===sel);}
   g2.lineWidth=1;g2.strokeStyle="rgba(255,255,255,.9)";
   for(const o of SOLID)if(o.r!==sel||!sel){if(isHall(o)){if(op>=1)continue;g2.globalAlpha=1-op;}g2.strokeStyle="rgba(255,255,255,.9)";g2.lineWidth=1;if(solid(o,h,o.c,null))g2.stroke();g2.globalAlpha=1;}
   if(rt)road(.55);
   if(sel&&sel.box&&!(op>=1&&(sel.type==="hall"||sel===my)))for(const o of SOLID)if(o.r===sel&&solid(o,h,SELC,["#701322","#641020","#540C1A"])){g2.strokeStyle="rgba(255,255,255,.75)";g2.lineWidth=1.5;g2.stroke();}
   /* labels */
-  if(sel&&sel.box){const B=big(sel),q=CAM.to([(B[0]+B[2])/2,(B[1]+B[3])/2],h);if(!S.route||S.view==="place"||dist(sel.door,[(B[0]+B[2])/2,(B[1]+B[3])/2])*k/SX>46)text(wrap(short(sel),14),q[0],q[1],{color:"#fff",halo:null,size:13,force:true,pill:op>.5&&sel.type==="hall"?SELC:null});}
+  if(sel&&sel.box){const B=big(sel),flat=sel.open||sel.desk,q=CAM.to([(B[0]+B[2])/2,(B[1]+B[3])/2],flat?0:h);if(!S.route||S.view==="place"||dist(sel.door,[(B[0]+B[2])/2,(B[1]+B[3])/2])*k/SX>46)text(wrap(short(sel),14),q[0],q[1],{color:"#fff",halo:null,size:13,force:true,pill:flat||op>.5&&sel.type==="hall"?SELC:null});}
   if(rt){const a=CAM.to(rt[0]);if(S.view!=="walk"&&!meShown()){g2.fillStyle="#fff";g2.strokeStyle=SELC;g2.lineWidth=4;g2.beginPath();g2.arc(a[0],a[1],7,0,7);g2.fill();g2.stroke();}}
   if(k<.62)for(const a of C.areas){const q=CAM.to(a.at,h);text(a.t.split("|"),q[0],q[1],{size:11});}
   for(const r of R)if(r.pin&&(k>.4||r.id==="main-entrance"||r===sel)){const q=CAM.to(r.pin),lib=r.type!=="exit";g2.fillStyle=lib?"#30343D":"#1C7A46";g2.strokeStyle="#fff";g2.lineWidth=2;g2.beginPath();if(g2.roundRect)g2.roundRect(q[0]-10,q[1]-10,20,20,6);else g2.rect(q[0]-10,q[1]-10,20,20);g2.fill();g2.stroke();
     g2.strokeStyle=g2.fillStyle="#fff";g2.lineWidth=2;g2.beginPath();if(lib){g2.rect(q[0]-5,q[1]-4,4,8);g2.rect(q[0]+1,q[1]-4,4,8);g2.fill();}else{g2.moveTo(q[0]-4,q[1]);g2.lineTo(q[0]+4,q[1]);g2.moveTo(q[0]+.5,q[1]-3.5);g2.lineTo(q[0]+4,q[1]);g2.lineTo(q[0]+.5,q[1]+3.5);g2.stroke();}
     taken.push([q[0]-12,q[1]-12,q[0]+12,q[1]+12]);if(k>.9||r.id==="main-entrance"||lib)text([short(r)],q[0],q[1]+20);}
-  const order=R.filter(r=>r.box&&r!==sel).sort((a,b)=>(b.type==="hall")-(a.type==="hall")||roomy(big(b))-roomy(big(a)));
-  for(const r of order){const B=big(r),q=quad(B,h),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys);if(w<15||hh<9||off(q))continue;
+  const order=R.filter(r=>r.box&&r!==sel&&!r.desk).sort((a,b)=>(b.type==="hall")-(a.type==="hall")||roomy(big(b))-roomy(big(a)));
+  for(const r of order){const B=big(r),h=r.open?0:H3,q=quad(B,h),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys);if(w<15||hh<9||off(q))continue;
     const c=CAM.to([(B[0]+B[2])/2,(B[1]+B[3])/2],h),f=`600 12px ${SYS}`;let ls=null;
     for(const t of w>150&&!(op>.5&&r.type==="hall")?[r.name.replace(" – "," "),short(r)]:[short(r)]){const l=wrap(t,Math.max(3,Math.floor((w-4)/6.4)));if(Math.max(...l.map(a=>tw(a,f)))<=w-3&&l.length*14<=hh+2){ls=l;break;}}
     if(!ls&&r.num&&w>tw(r.num,f)+5&&hh>11)ls=[r.num];if(ls)text(ls,c[0],c[1],{pill:r.type==="hall"&&op>.5?"rgba(255,255,255,.88)":null});}
+  if(k>.8)for(const r of R)if(r.desk&&r!==sel){const b=r.box,q=CAM.to([(b[0]+b[2])/2,b[1]],7);text([short(r)],q[0],q[1]-9);}
   if(k>.5)for(const a of C.assembly){const q=CAM.to(a.at);text(["Assembly point "+a.zone,a.who],q[0],q[1],{size:11,color:"#17663A"});}
   if(rt)pinDrop(rt[rt.length-1],sel&&sel.box?0:0);else if(S.view==="place")pinDrop(S.place.door,0);
   if(S.view==="walk"&&S.room)lineOn([ME.p,S.room.door],openness()>.5?0:h,4,SELC,1,[1,9]);
@@ -630,7 +635,7 @@ const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);pinch=null;
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();GPS.follow=false;if(e.shiftKey&&!SVMODE)around(W/2,H/2,()=>{V.rot+=e.deltaY*.002;});else zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0016));},{passive:false});
 cv.addEventListener("dblclick",e=>zoomAt(e.clientX,e.clientY,1.7));
-function pickAt(x,y){const c=cam(V),op=openness()>.5,t=c.from(x,y,V.pit>.03?WALL:0);if(op){const s=R.find(r=>r.type!=="hall"&&boxes(r).some(b=>within(t,b))),g=c.from(x,y),me=mine(),l=me&&boxes(me).some(b=>within(g,b))?me:!s&&R.find(r=>r.type==="hall"&&within(g,r.box));if(l)return{r:l,p:g};}
+function pickAt(x,y){const c=cam(V),g0=c.from(x,y),fl=R.find(r=>r.desk&&within(g0,r.box))||R.find(r=>r.open&&within(g0,r.box));if(fl)return{r:fl,p:g0};const op=openness()>.5,t=c.from(x,y,V.pit>.03?WALL:0);if(op){const s=R.find(r=>r.type!=="hall"&&boxes(r).some(b=>within(t,b))),g=c.from(x,y),me=mine(),l=me&&boxes(me).some(b=>within(g,b))?me:!s&&R.find(r=>r.type==="hall"&&within(g,r.box));if(l)return{r:l,p:g};}
   const r=R.find(r=>boxes(r).some(b=>t[0]>b[0]&&t[0]<b[2]&&t[1]>b[1]&&t[1]<b[3]));
   if(r)return{r,p:t};const n=R.filter(r=>r.pin).map(r=>{const q=c.to(r.pin);return[r,Math.hypot(q[0]-x,q[1]-y)];}).sort((a,b)=>a[1]-b[1])[0];return n&&n[1]<22?{r:n[0],p:n[0].door}:{r:null,p:c.from(x,y)};}
 function tap(x,y){const{r,p}=pickAt(x,y);
@@ -722,7 +727,7 @@ const leftText=()=>{if(S.room)return"First walk to the door, "+mtr(dist(ME.p,S.r
 /* ---------- Moving inside a room ----------
    Inside a room the dot follows the compass freely (around tables, for example) and cannot pass a wall.
    It reaches the corridor only through the door. */
-const roomAt=(p,m=3)=>p&&R.find(r=>r.type!=="exit"&&boxes(r).some(b=>p[0]>b[0]+m&&p[0]<b[2]-m&&p[1]>b[1]+m&&p[1]<b[3]-m))||null;
+const roomAt=(p,m=3)=>p&&R.find(r=>r.type!=="exit"&&!r.open&&!r.desk&&boxes(r).some(b=>p[0]>b[0]+m&&p[0]<b[2]-m&&p[1]>b[1]+m&&p[1]<b[3]-m))||null;
 const mine=()=>ME.man?roomAt(ME.p):null;
 /* a starting place made from the blue dot */
 const here=()=>{const r=roomAt(ME.p);return r?{room:r,at:ME.p.slice()}:Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});};
