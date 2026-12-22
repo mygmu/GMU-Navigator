@@ -121,7 +121,7 @@ const CAMPUS = {
   {id:"cohs-faculty", name:"College of Health Sciences – Faculty Offices", short:"Health Sciences Faculty", type:"office", zone:3, box:[1376,874,1462,927], door:[1376,899], also:"cohs"},
   {id:"con", name:"College of Nursing – Dean's Office", short:"Nursing Dean", type:"office", zone:2, box:[1433,1406,1481,1520], door:[1481,1447], also:"con"},
   {id:"con-faculty", name:"College of Nursing – Faculty Offices", short:"Nursing Faculty", type:"office", zone:2, box:[1555,1405,1601,1474], more:[[1500,1423,1536,1458],[1481,1358,1601,1405],[1481,1474,1553,1520]], door:[1523,1405], also:"con"},
-  {id:"faculty-se", name:"Faculty Offices – near Veterinary Dean's Office", short:"Faculty Offices", type:"office", zone:3, box:[388,414,438,485], more:[[388,486,510,532],[437,370,510,417]], door:[438,450]},
+  {id:"faculty-se", name:"Faculty Offices – Veterinary Section", short:"Faculty Offices", type:"office", zone:3, box:[388,414,438,485], more:[[388,486,510,532],[437,370,510,417]], door:[438,450]},
   {id:"community-med", name:"Department of Community Medicine", short:"Community Medicine", type:"office", zone:3, box:[456,433,492,469], door:[456,458]},
   {id:"vet-dean", name:"Veterinary College – Dean's Office", short:"Veterinary Dean", type:"office", zone:3, box:[511,370,560,484], door:[511,445], also:"vet medicine"},
   {id:"cohs-dept", name:"College of Health Sciences – Department Offices", short:"Health Sciences Dept", also:"cohs", type:"office", zone:3, box:[1552,416,1601,485], more:[[1430,370,1482,484],[1482,370,1550,415],[1498,433,1535,468],[1482,486,1601,532]], door:[1552,455]},
@@ -264,6 +264,8 @@ button{cursor:pointer;touch-action:manipulation}
 #tools{position:fixed;z-index:3;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:8px}
 #tools button{width:46px;height:46px;border:1px solid var(--line);background:#fff;border-radius:6px;display:grid;place-items:center;padding:0}
 #tools svg{width:24px;height:24px}
+#voice .off,#voice[aria-pressed=false] .on{display:none}#voice[aria-pressed=false] .off{display:inline}#voice[aria-pressed=false]{color:var(--soft)}
+.mic{flex:none;width:50px;height:50px;margin-top:10px;border:2px solid var(--maroon);border-radius:6px;background:#fff;color:var(--maroon);display:grid;place-items:center;padding:0}.mic svg{width:24px;height:24px}
 #locate[aria-pressed=true]{color:#fff;background:var(--blue);border-color:var(--blue)}
 #toast{position:fixed;z-index:4;left:12px;right:70px;top:calc(78px + env(safe-area-inset-top));max-width:380px;background:var(--ink);color:#fff;border-radius:6px;padding:11px 14px;font-size:15px}
 #toast button,#toast a{display:inline-block;color:#fff;background:none;border:0;padding:4px 0;margin-right:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -329,6 +331,7 @@ ul{list-style:none;margin:0;padding:0}
 <div id="tools">
   <button id="locate" aria-label="Show my location" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5V6M12 18v4.5M1.5 12H6M18 12h4.5"/></svg></button>
   <button id="fit" aria-label="Show the whole map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+  <button id="voice" aria-label="Spoken directions" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button id="north" aria-label="North direction. Press to show the whole map."><svg viewBox="0 0 24 24"><g id="needle"><path d="M12 2l4 10H8z" fill="#8E1B2D"/><path d="M12 22l4-10H8z" fill="#AEB6C2"/></g></svg></button>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -397,7 +400,10 @@ const bear=(a,b)=>Math.atan2((b[1]-a[1])*SY,(b[0]-a[0])*SX)*180/Math.PI;
 const turn=(a,b)=>((b-a+540)%360)-180;         // positive = right
 const say=t=>{const a=Math.abs(t),s=t>0?"right":"left";return a<28?["Go straight on","up"]:a<58?["Bear "+s,s==="right"?"br":"bl"]:a<150?["Turn "+s,s]:["Turn around","back"];};
 const mtr=m=>m<10?Math.max(1,Math.round(m))+" m":Math.round(m/5)*5+" m";
-function mark(p,skip,max=7){let best=null,bd=max;for(const r of R){if(skip.includes(r)||r.type==="toilet"||/^(stairs|alumni|waiting|admin-lobby|exit-admin|cod-records|com-assoc|com-phase|marketing)/.test(r.id))continue;const d=dist(r.door,p);if(d<bd){bd=d;best=r;}}return best;}
+const SKIPMARK=/^(stairs|alumni|waiting|admin-lobby|exit-admin|cod-records|com-assoc|com-phase|marketing|wc-)/;
+function mark(p,skip,max=7){let best=null,bd=max;for(const r of R){if(skip.includes(r)||SKIPMARK.test(r.id))continue;const d=dist(r.door,p);if(d<bd){bd=d;best=r;}}return best;}
+/* doors passed along a straight stretch, in walking order */
+function passed(g,skip){return R.filter(r=>!skip.includes(r)&&!SKIPMARK.test(r.id)&&r.type!=="exit").map(r=>{const q=project(r.on.q,{a:g.a,b:g.b});return{r,d:q.d,u:dist(g.a,q.q),side:turn(g.h,bear(r.on.q,r.door))>0?"right":"left"};}).filter(x=>x.d<1.5&&x.u>1).sort((a,b)=>a.u-b.u);}
 const lname=r=>r.id==="main-entrance"?"the Main Entrance":r.type==="exit"?"the exit doors":(r.type==="office"?short(r):r.name).replace(/ \(.*\)/,"");
 function steps(pts,from,to){
   const legs=[];
@@ -407,15 +413,18 @@ function steps(pts,from,to){
   const end=legs.length>1&&legs[legs.length-1].l<6?legs.pop():null;
   for(let i=1;i<legs.length-1;)if(legs[i].l<5){legs[i+1].l+=legs[i].l;legs[i+1].a=legs[i].a;legs.splice(i,1);}else i++;
   for(let i=1;i<legs.length;)if(Math.abs(turn(legs[i-1].h,legs[i].h))<28){legs[i-1].l+=legs[i].l;legs[i-1].b=legs[i].b;legs[i-1].h=legs[i].h;legs.splice(i,1);}else i++;
-  const S=[],skip=[to,from.room].filter(Boolean);
-  legs.forEach((g,i)=>{let head,ic;const c=[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2],mid=snap(c).seg.out&&!SEG.some(s=>!s.out&&project(c,s).d<.6);
+  const S=[],skip=[to,from.room].filter(Boolean),low=t=>t[0].toLowerCase()+t.slice(1);
+  legs.forEach((g,i)=>{let head,ic;const c=[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2],out=snap(c).seg.out&&!SEG.some(s=>!s.out&&project(c,s).d<.6),L=dist(g.a,g.b),ps=passed(g,skip);
     if(i===0){
-      if(door){const t=say(turn(door.h,g.h));head="Leave "+from.room.name.replace(/ \(.*\)/,"")+" and "+t[0].toLowerCase();ic=t[1];}
-      else{const m=mark(g.b,skip,14);head=!from.room&&dist(g.a,byId[C.mainEntrance].door)<7?"Go in through the Main Entrance":from.room?(from.room.type==="exit"?"Go in through "+(from.room.id==="main-entrance"?"the Main Entrance":"the exit doors"):"Start at "+from.room.name):(m&&legs.length>1?"Walk towards "+lname(m):"Follow the line on the map");ic="up";}
-    }else{const t=say(turn(legs[i-1].h,g.h)),m=mark(g.a,skip);head=t[0]+(m?" near "+lname(m):"");ic=t[1];}
-    S.push({head,ic,sub:"Walk "+mtr(g.l)+(mid?", outdoors":""),at:g.a,to:g.b});});
+      if(door){const t=say(turn(door.h,g.h));head="Leave "+lname(from.room)+" and "+low(t[0]);ic=t[1];}
+      else{const m=mark(g.b,skip,14);head=!from.room&&dist(g.a,byId[C.mainEntrance].door)<7?"Go in through the Main Entrance":from.room?(from.room.type==="exit"?"Go in through "+(from.room.id==="main-entrance"?"the Main Entrance":"the exit doors"):"Start at "+lname(from.room)):(m&&legs.length>1?"Walk towards "+lname(m):"Follow the line on the map");ic="up";}
+    }else{const t=say(turn(legs[i-1].h,g.h)),pl=dist(legs[i-1].a,legs[i-1].b),b=passed(legs[i-1],skip).filter(x=>pl-x.u>1.5&&pl-x.u<18).pop(),m=mark(g.a,skip);
+      head=b?"After "+lname(b.r)+", "+low(t[0]):t[0]+(m?" near "+lname(m):"");ic=t[1];}
+    /* one landmark to mention half-way along a long stretch */
+    const mid=L>28?ps.filter(x=>x.u>L*.3&&x.u<L*.75&&x.r.type!=="office"&&x.r.box).pop()||null:null;
+    S.push({head,ic,sub:"Walk straight for "+mtr(g.l)+(out?", outdoors":""),go:"walk straight for about "+mtr(g.l).replace(" m"," metres")+(out?", outdoors":""),into:i&&g.l>12&&!out&&ic!=="up"&&ic!=="back"?" into the corridor":"",at:g.a,to:g.b,mid:mid&&{text:"Keep going straight. You are passing "+lname(mid.r)+" on your "+mid.side+".",u:mid.u}});});
   const g=legs[legs.length-1];let side="straight ahead";if(end){const t=turn(g.h,end.h);if(Math.abs(t)>28)side="on your "+(t>0?"right":"left");}
-  S.push({head:to.name+" is "+side,ic:"flag",sub:"You have arrived",at:pts[pts.length-1],to:pts[pts.length-1]});
+  S.push({head:to.name+" is "+side,ic:"flag",sub:"You have arrived",go:"",into:"",at:pts[pts.length-1],to:pts[pts.length-1]});
   return S;}
 
 /* ---------- Map drawing ---------- */
@@ -460,8 +469,8 @@ function overlay(){let h="";
   else if(S.view==="place")h+=pinAt(S.place.door,'<path d="M0 0C-4-9-12-13-12-22a12 12 0 0 1 24 0C12-13 4-9 0 0z" fill="#8E1B2D" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/>','pointer-events="none"');
   $("#pins").innerHTML=h;
   $("#routeG").innerHTML=S.route?`<polyline class="route-case" stroke-width="${10/V.k}" points="${S.route.pts.join(" ")}"/><polyline class="route" stroke-width="${5.5/V.k}" points="${S.route.pts.join(" ")}"/>`:"";
-  let m="";if(meShown()&&!sharp()){const q=ME.p;m=`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.min(GPS.acc,60)/SX}" fill="#1467D8" fill-opacity=".13" stroke="#1467D8" stroke-width="${1.5/V.k}" stroke-dasharray="${6/V.k} ${5/V.k}" pointer-events="none"/><text class="lab" x="${q[0]}" y="${q[1]}" font-size="${13/V.k}" stroke="#fff" stroke-width="${3.5/V.k}" paint-order="stroke" style="fill:#0E4FA8">You are in this area</text>`;}
-  else if(meShown()){const q=ME.p;m=(ME.man||S.view==="walk"||ME.moved?"":`<circle cx="${q[0]}" cy="${q[1]}" r="${GPS.acc/SX}" fill="#1467D8" fill-opacity=".1" stroke="#1467D8" stroke-opacity=".35" stroke-width="${1/V.k}" pointer-events="none"/>`)+pinAt(q,`${GPS.head!=null?`<path d="M0-26L9-10H-9z" fill="#1467D8" transform="rotate(${GPS.head-UP})"/>`:""}<circle r="13" fill="#1467D8" class="pulse"/><circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>`,'pointer-events="none"');}
+  let m="";if(meShown()&&!sharp())m=pinAt(guess(),'<circle r="26" fill="#1467D8" fill-opacity=".14" stroke="#1467D8" stroke-width="1.5" stroke-dasharray="5 4"/><circle r="11" fill="#fff" stroke="#1467D8" stroke-width="2.5"/><text class="lab" y="5" font-size="15" style="fill:#1467D8;font-weight:800">?</text>','pointer-events="none"');
+  else if(meShown()){const q=ME.p;m=pinAt(q,`${GPS.head!=null?`<path d="M0-26L9-10H-9z" fill="#1467D8" transform="rotate(${GPS.head-UP})"/>`:""}<circle r="13" fill="#1467D8" class="pulse"/><circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>`,'pointer-events="none"');}
   else if(S.from&&S.from.pt&&!S.from.gps)m=pinAt(S.from.pt,'<circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>','pointer-events="none"');
   $("#me").innerHTML=m+(SVMODE?SV.dot():"");}
 let anim;
@@ -486,18 +495,51 @@ svg.addEventListener("dblclick",e=>zoomAt(e.clientX,e.clientY,1.7));
 function tap(x,y){const p=[(x-V.x)/V.k,(y-V.y)/V.k],el=document.elementFromPoint(x,y),t=el&&el.closest("[data-id]"),r=t&&byId[t.dataset.id];
   if(SVMODE){SV.tap(p,r);return;}
   if(SETUP){const m=P2M(p);toast(`Plan ${p.map(Math.round).join(", ")}. GPS ${(LAT0+m[1]/MY).toFixed(6)}, ${(LON0+m[0]/MX).toFixed(6)}${r?". id: "+esc(r.id):""}`);return;}
-  if(S.view==="mapfrom"){if(r)setFrom({room:r,at:p});else if(snap(p).d<14)setFrom({pt:snap(p).q});else toast("Tap inside the building or on a path.");return;}
+  if(S.view==="mapfrom"||S.view==="locate"){if(r)setFrom({room:r,at:p});else if(snap(p).d<14)setFrom({pt:snap(p).q});else toast("Tap inside the building or on a path.");return;}
   if(S.view==="walk")return;
   if(r){S.place=r;S.view="place";S.route=null;render();focus1(r);}}
 const focus1=r=>{const b=boxes(r);const pts=b.length?b.flatMap(q=>[[q[0],q[1]],[q[2],q[3]]]):[[r.pin[0]-60,r.pin[1]-60],[r.pin[0]+60,r.pin[1]+60]];fitTo(pts,1.5,70);};
+
+/* ---------- Voice ---------- */
+const VO={on:store.get("gmu-voice")!==false,said:{},
+  say(t){if(!VO.on||!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(t.replace(/&/g,"and").replace(/ – /g,", ").replace(/TCMAIH/g,"T C M A I H")),v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+    u.lang="en-GB";const best=v.find(x=>/en.GB/i.test(x.lang))||v.find(x=>/en.US/i.test(x.lang))||v[0];if(best){u.voice=best;u.lang=best.lang;}u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);VO.last=t;},
+  once(k,t){if(VO.said[k])return false;VO.said[k]=1;VO.say(t);return true;},
+  /* called whenever the dot moves along the route */
+  guide(changed){const T=S.route.steps,i=S.i,s=T[i],n=T[i+1],low=t=>/^(After|Turn|Bear|Go|Leave|Walk)/.test(t)?t[0].toLowerCase()+t.slice(1):t;
+    if(changed||!VO.said["s"+i]){VO.said["s"+i]=1;
+      if(!n){VO.say(`You have arrived. ${s.head}.`);return;}
+      const act=s.head.replace(/^After [^,]+, /,"").replace(/ near .*$/,"");
+      VO.say(i===0?`${s.head}, then ${s.go}.`:VO.said["p"+i]?`Now ${low(act)}${s.into}, and ${s.go}.`:`${s.head}${s.into}, and ${s.go}.`);return;}
+    if(!n)return;const at=x=>x===T[T.length-1]?S.route.len:alongOf(x.at).at,left=at(n)-S.along,whole=at(n)-at(s);
+    if(left<=9&&left>2&&whole>14){VO.once("p"+(i+1),T[i+2]?`In about ${Math.max(3,Math.round(left))} metres, ${low(n.head)}${n.into}.`:`You are almost there. ${n.head}.`);return;}
+    if(s.mid&&left>12&&S.along-at(s)>=s.mid.u-1)VO.once("m"+i,s.mid.text);}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30};
+function heard(t){let q=t.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b(twenty|thirty) (one|two|three|four|five|six|seven|eight|nine)\b/g,(m,a,b)=>NUM[a]+NUM[b]).replace(/\b[a-z]+\b/g,w=>w in NUM?NUM[w]:w)
+    .replace(/\b(i am|i m|im|now|right|at|in|near|inside|outside|the|please|take me|go|to|where is|show me|i want|find|my|place|is|room)\b/g," ").replace(/\s+/g," ").trim();
+  if(!q)return[];let h=find(q);const n=(q.match(/\d+/)||[])[0];if(n&&!h.some(r=>r.num===n))h=R.filter(r=>r.num===n&&(/p ?b ?l/.test(q)?r.id.startsWith("pbl"):r.id.startsWith("lh"))).concat(h);
+  else if(n)h=h.filter(r=>r.num===n&&(!/p ?b ?l/.test(q)||r.id.startsWith("pbl"))).sort((a,b)=>b.id.startsWith("lh")-a.id.startsWith("lh"));
+  if(!h.length){const w=q.split(" ").filter(x=>x.length>3);h=R.map(r=>[r,w.filter(x=>r.key.includes(" "+x)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
+  return h;}
+function listen(){if(!SR)return;try{speechSynthesis.cancel();}catch(e){}const from=S.view!=="home",rec=new SR();rec.lang=/^en/i.test(navigator.language)?navigator.language:"en-IN";rec.maxAlternatives=3;let got=false;
+  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript),h=alts.map(heard).find(x=>x.length)||[];hideToast();
+    if(!h.length){toast(`I heard “${esc(alts[0])}”, but no place matches. Try again, or type it.`);return;}from?setFrom({room:h[0]}):setTo(h[0]);};
+  rec.onerror=e=>{got=true;toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"The microphone is blocked for this page. Allow it in your browser settings, or type the place.":"I did not hear that. Try again, or type the place.");};
+  rec.onend=()=>{if(!got)toast("I did not hear anything. Try again, or type the place.");};
+  toast(from?"Listening. Say where you are, for example “Lecture Hall 18”.":"Listening. Say where you want to go, for example “Lecture Hall 18”.",9000);try{rec.start();}catch(e){}}
 
 /* ---------- My position ----------
    GPS barely works inside the building, so the blue dot is moved by counting steps.
    ME.man = the person chose the spot (or scanned a QR code); GPS then does not move it. */
 const ME={p:null,man:false,moved:false,away:0};
 const meShown=()=>ME.p&&(ME.man||GPS.near);
-const ROUGH=20, sharp=()=>ME.man||GPS.acc<=ROUGH;   // metres: worse than this is shown as an area, not a point
-function setMe(p,man){ME.p=p;ME.man=man;ME.moved=false;ME.away=0;}
+/* ME.ok = the person accepted a GPS position (outdoors). Until a place is confirmed, GPS is shown only as a guess. */
+const sharp=()=>ME.man||ME.ok;
+const inside=(p,m=0)=>FL().some(([b])=>p[0]>b[0]-m/SX&&p[0]<b[2]+m/SX&&p[1]>b[1]-m/SY&&p[1]<b[3]+m/SY);
+/* best guess for a rough GPS reading: a point outside the walls is moved to the nearest corridor */
+function guess(){const p=GPS.p;if(!p||inside(p))return p;return SEG.filter(s=>!s.out).reduce((m,s)=>{const q=project(p,s);return q.d<m.d?q:m;},{d:1e9}).q;}
+function setMe(p,man,ok=false){ME.p=p;ME.man=man;ME.ok=ok&&!man;ME.moved=false;ME.away=0;}
 const stride=()=>store.get("gmu-stride")||.7;
 const MO={cb:null,on:false,seen:false};
 function motion(cb){if(cb)MO.cb=cb;const D=window.DeviceMotionEvent;try{if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}
@@ -512,8 +554,8 @@ function roam(m){if(GPS.head==null||!ME.p)return;const s=snap(ME.p);if(s.d>20)re
 const routeAt=d=>{const L=S.route.pts;for(let i=1;i<L.length;i++){const l=dist(L[i-1],L[i]);if(d<=l||i===L.length-1){const f=l?Math.min(1,d/l):0;return{p:[L[i-1][0]+(L[i][0]-L[i-1][0])*f,L[i-1][1]+(L[i][1]-L[i-1][1])*f],h:bear(L[i-1],L[i])};}d-=l;}};
 function alongOf(q){const L=S.route.pts;let u=0,b=[1e9,0];for(let i=1;i<L.length;i++){const r=project(q,{a:L[i-1],b:L[i]});if(r.d<b[0]-.01)b=[r.d,u+dist(L[i-1],r.q)];u+=dist(L[i-1],L[i]);}return{d:b[0],at:b[1]};}
 function moveTo(d){S.along=Math.max(0,Math.min(S.route.len,d));ME.p=routeAt(S.along).p;let i=0;S.route.steps.forEach((x,n,a)=>{if(S.along>=(n===a.length-1?S.route.len-1.5:alongOf(x.at).at-1.5))i=n;});
-  if(i!==S.i){S.i=i;render();if(navigator.vibrate)navigator.vibrate(120);}else{const e=$("#left");if(e)e.textContent=leftText();}
-  if(GPS.follow)centre();draw();}
+  const ch=i!==S.i;if(ch){S.i=i;render();if(navigator.vibrate)navigator.vibrate(120);}else{const e=$("#left");if(e)e.textContent=leftText();}
+  if(GPS.follow)centre();draw();if(S.view==="walk")VO.guide(ch);}
 const leftText=()=>{const n=S.route.steps[S.i+1];return n?mtr(Math.max(0,(S.i+1===S.route.steps.length-1?S.route.len:alongOf(n.at).at)-S.along))+(S.i+1===S.route.steps.length-1?" to go":" to the next turn"):"You have arrived";};
 function onSteps(n){const m=n*stride();
   if(S.view==="walk"){moveTo(S.along+m);
@@ -533,21 +575,21 @@ function startGPS(done){
     if(GPS.raw&&now-GPS.t<15000){const v=GPS.v+((now-GPS.t)/1000)*8,k=Math.max(.25,v/(v+acc*acc));GPS.raw=[GPS.raw[0]+(m[0]-GPS.raw[0])*k,GPS.raw[1]+(m[1]-GPS.raw[1])*k];GPS.v=v*(1-k);}else{GPS.raw=m;GPS.v=acc*acc;}
     GPS.t=now;GPS.acc=acc;const p=M2P(GPS.raw),s=snap(p);GPS.p=s.d<Math.max(8,Math.min(acc,20))?s.q:p;
     if(!GPS.near){if(!ME.man)ME.p=null;}
-    else if(ME.man){ME.away=acc<=10&&dist(ME.p,GPS.p)>35?ME.away+1:0;if(ME.away>=8)setMe(GPS.p,false);}
-    else if(S.view!=="walk"&&(!ME.moved||acc<=12)){ME.p=GPS.p;ME.moved=false;}
+    else if(ME.man){ME.away=acc<=8&&!inside(GPS.p,12)&&dist(ME.p,GPS.p)>60?ME.away+1:0;if(ME.away===15)toast('You may have moved. Is the blue dot still right?<br><button data-act="fixplace">Set my place</button>',9000);}
+    else if(!ME.ok||(S.view!=="walk"&&acc<=15&&!inside(GPS.p,3))){ME.p=GPS.p;ME.moved=false;}
     if(first){if(acc<=10||!GPS.near)settle();else if(!timer)timer=setTimeout(settle,6000);}
     if(S.view==="walk")progress();
     if(meShown()&&GPS.follow)centre();draw();
-  },e=>{if(e.code!==1&&GPS.raw)return;stopGPS();toast(e.code===1?"Location is switched off for this page. Allow it in your browser settings, or choose your starting point from the list.":"Your phone could not find its location. Choose your starting point from the list.");if(first){first=false;done&&done(false);}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});}
+  },e=>{if(e.code!==1&&GPS.raw)return;stopGPS();toast(e.code===1?"Location is switched off for this page. Allow it in your browser settings, or set your place yourself.<br><button data-act=\"pickfrom\">Choose where I am</button>":"Your phone could not find its location. Choose your starting point from the list.");if(first){first=false;done&&done(false);}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});}
 function stopGPS(){if(GPS.wid!=null)navigator.geolocation.clearWatch(GPS.wid);Object.assign(GPS,{on:false,wid:null,p:null,raw:null,near:false,follow:false});if(!ME.man)ME.p=null;$("#locate").setAttribute("aria-pressed","false");draw();}
 const centre=()=>{const f=free(),k=Math.max(V.k,.9);go(k,(f.l+f.r)/2-ME.p[0]*k,(f.t+f.b)/2-ME.p[1]*k);};
 function far(){const e=byId[C.mainEntrance],m=P2M(e.door);toast(`You are ${GPS.far<1000?Math.round(GPS.far/10)*10+" m":(GPS.far/1000).toFixed(1)+" km"} from campus. Directions start at the Main Entrance.<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${(LAT0+m[1]/MY).toFixed(6)},${(LON0+m[0]/MX).toFixed(6)}">Get to GMU with Google Maps</a>`,14000);}
-function weak(){hideToast();S.view="from";S.near=true;S.q="";S.route=null;GPS.follow=false;render();}
+function weak(){hideToast();S.view="locate";S.near=true;S.q="";S.route=null;GPS.follow=false;render();const q=guess()||[998,900];fitTo([[q[0]-170,q[1]-150],[q[0]+170,q[1]+150]],2,6);}
 let compassOn=false;
 function compass(){if(compassOn)return;const on=()=>{compassOn=true;const f=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null)return;const a=(screen.orientation&&screen.orientation.angle)||0,n=(h+a)%360;if(GPS.head==null||Math.abs(turn(GPS.head,n))>4){GPS.head=n;if(ME.p)draw();}};addEventListener("deviceorientationabsolute",f);addEventListener("deviceorientation",f);};
   const D=window.DeviceOrientationEvent;if(!D)return;if(D.requestPermission)D.requestPermission().then(r=>r==="granted"&&on()).catch(()=>{});else on();}
-function progress(){if(ME.man||!GPS.near||GPS.acc>12)return;const b=alongOf(M2P(GPS.raw));
-  if(b.d>Math.max(16,GPS.acc*1.5)){if(++GPS.off>=5){GPS.off=0;const n=route({pt:GPS.p,gps:true},S.to);if(n){S.from={pt:GPS.p,gps:true};S.route=n;S.i=0;toast("Route updated from your location.",4000);moveTo(0);render();}}return;}
+function progress(){if(ME.man||!GPS.near||GPS.acc>12||inside(GPS.p,3))return;const b=alongOf(M2P(GPS.raw));
+  if(b.d>Math.max(16,GPS.acc*1.5)){if(++GPS.off>=5){GPS.off=0;const n=route({pt:GPS.p,gps:true},S.to);if(n){S.from={pt:GPS.p,gps:true};S.route=n;S.i=0;VO.said={};toast("Route updated from your location.",4000);moveTo(0);render();}}return;}
   GPS.off=0;moveTo(S.along+(b.at-S.along)*.3);}
 
 /* ---------- Panel ---------- */
@@ -562,17 +604,22 @@ index();
 function find(q){const n=norm(q),w=n.split(" ");if(!n)return[];const hit=R.filter(r=>w.every(t=>r.key.includes(" "+t))||(/^\d+$/.test(n)&&r.num===n));const src=hit.length?hit:R.filter(r=>w.every(t=>r.key.includes(t)));
   return src.sort((a,b)=>(b.num===n)-(a.num===n)||(norm(b.name)===n)-(norm(a.name)===n));}
 const fname=f=>!f?"Choose where you are":f.room?f.room.name:f.gps||f.me?"My location":"Spot on the map";
-function listHTML(){const n=S.q.trim();const nr=S.view==="from"&&S.near&&GPS.near;let L=n?find(n):nr?R.filter(r=>r.type!=="toilet"&&!r.id.startsWith("stairs")).sort((a,b)=>dist(a.door,GPS.p)-dist(b.door,GPS.p)).slice(0,25):R.filter(r=>r.type===S.cat);const D=S.from?spread(S.from).D:null,d=r=>D?D.get(key(r.on.q)):null;
+function listHTML(){const n=S.q.trim();const nr=S.view==="from"&&S.near&&GPS.near;let L=n?find(n):nr?R.filter(r=>r.type!=="toilet"&&!r.id.startsWith("stairs")).sort((a,b)=>dist(a.door,guess())-dist(b.door,guess())).slice(0,25):R.filter(r=>r.type===S.cat);const D=S.from?spread(S.from).D:null,d=r=>D?D.get(key(r.on.q)):null;
   if(!n&&D&&(S.cat==="toilet"||S.cat==="exit"))L=L.slice().sort((a,b)=>d(a)-d(b));
   if(!L.length)return`<p class="muted" style="padding:6px 16px 18px">No room matches “${esc(n)}”. Try a number such as 14, or a word such as pharmacy.</p>`;
   return`<ul>${L.map(r=>`<li><button class="item" data-pick="${r.id}"><i class="sw" style="background:var(--z${r.zone}h)"></i><span><b>${esc(r.name)}</b><span class="muted">Zone ${r.zone}</span></span>${D&&S.view==="home"?`<span class="d">${mtr(d(r))}</span>`:""}</button></li>`).join("")}</ul>`;}
+const micBtn=()=>SR?`<button class="mic" data-act="listen" aria-label="Say the place">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')}</button>`:"";
 const chips=()=>`<div class="chips" ${S.q.trim()?"hidden":""}>${(S.view==="from"&&GPS.near?[["near","Near me"]]:[]).concat(CATS).map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.view==="from"&&S.near&&GPS.near?k==="near":S.cat===k}">${t}</button>`).join("")}</div>`;
 function render(){if(SVMODE){SV.render();return;}const e=$("#sheet");let h="";e.classList.toggle("tall",S.view==="from"||(S.view==="home"&&S.typing&&!wide()));
   document.querySelectorAll("#rooms .sel").forEach(n=>n.classList.remove("sel"));const t=S.view==="place"?S.place:S.to;if(t&&S.view!=="home")document.querySelectorAll(`#rooms [data-id="${t.id}"]`).forEach(n=>n.classList.add("sel"));
   if(S.view==="home"||S.view==="from"){const f=S.view==="from";
     h=`<div class="head"><div class="row"><h1 class="grow">${f?"Where are you now?":"Where do you want to go?"}</h1>${f||S.typing?`<button class="x" data-act="${f?"backroute":"untype"}" aria-label="Close">${I.x}</button>`:""}</div>
-    ${f?`<div class="row" style="margin-top:12px"><button class="btn" data-act="usegps">Use my GPS</button><button class="btn alt" data-act="tapmap">Tap my spot</button></div><p class="muted" style="margin-top:10px">${GPS.near&&!ME.man&&GPS.acc>150?"Your phone shares only an approximate location. Turn on Precise Location for your browser, or choose your room below.":GPS.near&&!ME.man&&GPS.acc>ROUGH?`Indoors, GPS finds only the area, within about ${Math.round(GPS.acc)} m. Choose the room you are at, or tap your spot on the map.`:"Or choose the room or door nearest to you."}</p>`:""}
-    <input class="field" id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${f?"Search for your nearest room":"Search for a room"}" placeholder="Room number or name" value="${esc(S.q)}"></div>${chips()}<div class="scroll" id="list">${listHTML()}</div>`;}
+    ${f?`<div class="row" style="margin-top:12px"><button class="btn" data-act="usegps">Use my GPS</button><button class="btn alt" data-act="tapmap">Tap my spot</button></div><p class="muted" style="margin-top:10px">Or choose the room or door nearest to you.</p>`:""}
+    <div class="row"><input class="field" id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${f?"Search for your nearest room":"Search for a room"}" placeholder="Room number or name" value="${esc(S.q)}">${micBtn()}</div></div>${chips()}<div class="scroll" id="list">${listHTML()}</div>`;}
+  else if(S.view==="locate"){const g=guess(),L=g?R.filter(r=>r.type!=="toilet"&&!SKIPMARK.test(r.id)).sort((a,b)=>dist(a.door,g)-dist(b.door,g)).slice(0,12):[],out=GPS.p&&GPS.acc<=15&&!inside(GPS.p,8);
+    h=`<div class="head"><div class="row"><h2 class="grow">Set your exact place</h2><button class="x" data-act="skiplocate" aria-label="Close">${I.x}</button></div><p class="muted">GPS is not exact inside the building. Tap where you are on the map, or tell us the place.</p>
+    <div class="row" style="margin-top:10px">${SR?'<button class="btn sm" data-act="listen">Say the place</button>':""}<button class="btn sm ${SR?"alt":""}" data-act="typeplace">Type the place</button></div>${out?'<div class="row" style="margin-top:8px"><button class="btn sm alt" data-act="acceptgps">I am outside, use GPS</button></div>':""}</div>
+    <div class="scroll"><ul>${L.map(r=>`<li><button class="item" data-pick="${r.id}"><i class="sw" style="background:var(--z${r.zone}h)"></i><span><b>${esc(r.name)}</b></span></button></li>`).join("")}</ul></div>`;}
   else if(S.view==="mapfrom")h=`<div class="head"><div class="row"><h2 class="grow">Tap where you are</h2><button class="x" data-act="pickfrom" aria-label="Close">${I.x}</button></div><p class="muted">Tap the exact place in a room or corridor. Pinch to zoom in first.</p></div>`;
   else if(S.view==="place"){const r=S.place;h=`<div class="head"><div class="row"><h2 class="grow">${esc(r.name)}</h2><button class="x" data-act="home" aria-label="Close">${I.x}</button></div><p class="muted">${HINT[r.type]}, Zone ${r.zone}, ground floor${r.was?`<br>Marked ${r.was} on the older evacuation plan`:""}</p><div class="row" style="margin:14px 0 4px"><button class="btn" data-act="goto">Directions</button><button class="btn alt" data-act="iamhere">I am here</button></div></div>`;}
   else if(S.view==="route"){const r=S.route;h=`<div class="head"><div class="row"><h2 class="grow">Directions</h2><button class="x" data-act="share" aria-label="Share this route">${ic('<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>')}</button><button class="x" data-act="home" aria-label="Close directions">${I.x}</button></div>
@@ -584,38 +631,45 @@ function render(){if(SVMODE){SV.render();return;}const e=$("#sheet");let h="";e.
     <div class="row" style="margin:12px 0 4px"><button class="btn alt" data-act="prev" ${S.i?"":"disabled"}>Back</button><button class="btn" data-act="${last?"home":"next"}">${last?"Finish":"Next step"}</button></div><button class="link" data-act="fixspot">Dot in the wrong place? Choose where I am</button></div>`;}
   e.innerHTML=h;draw();}
 function calc(){S.route=S.from&&S.to?route(S.from,S.to):null;S.view="route";S.typing=false;S.q="";render();if(S.route)fitTo(S.route.pts);else focus1(S.to);}
-function setTo(r){S.to=r;if(ME.p&&ME.man&&ME.moved)S.from={pt:ME.p,me:true};if(S.from&&S.from.gps){if(GPS.near&&sharp())S.from={pt:GPS.p,gps:true};}
+function setTo(r){S.to=r;if(ME.p&&ME.man&&ME.moved)S.from={pt:ME.p,me:true};if(S.from&&S.from.gps){if(GPS.near&&sharp())S.from={pt:ME.p,gps:true};}
   if(S.from)return calc();
-  if(GPS.on&&GPS.raw){if(GPS.near&&!sharp()){S.from={room:byId[C.mainEntrance]};return weak();}S.from=GPS.near?{pt:GPS.p,gps:true}:{room:byId[C.mainEntrance]};return calc();}
+  if(GPS.on&&GPS.raw){if(GPS.near&&!sharp()){S.from={room:byId[C.mainEntrance]};return weak();}S.from=GPS.near?{pt:ME.p,gps:true}:{room:byId[C.mainEntrance]};return calc();}
   S.from=r.id===C.mainEntrance?null:{room:byId[C.mainEntrance]};calc();
   startGPS(ok=>{if(ok&&S.view==="route"&&S.from&&S.from.room&&S.from.room.id===C.mainEntrance&&!ME.man){if(!sharp())return weak();S.from={pt:GPS.p,gps:true};calc();}});}
-function setFrom(f){S.from=f;hideToast();setMe(f.at||(f.room?f.room.door:f.pt),!f.gps);compass();motion(onSteps);if(S.to&&f.room===S.to){S.from=null;S.view="from";render();toast("You are already there. Choose a different starting point.");return;}if(S.to){calc();if(S.resume)ACT.walk();}else{S.view="home";S.typing=false;S.q="";render();GPS.follow=true;centre();toast("You are at "+esc(fname(f))+". The blue dot now moves as you walk.",5000);}S.resume=false;}
+function setFrom(f){S.from=f;hideToast();setMe(f.at||(f.room?f.room.door:f.pt),!f.gps,!!f.gps);compass();motion(onSteps);if(S.to&&f.room===S.to){S.from=null;S.view="from";render();toast("You are already there. Choose a different starting point.");return;}if(S.to){calc();if(S.resume)ACT.walk();}else{S.view="home";S.typing=false;S.q="";render();GPS.follow=true;centre();toast((f.room?"You are at "+esc(f.room.name):"Your place is set")+". The blue dot now moves as you walk.",5000);VO.say("You are at "+(f.room?f.room.name:"the spot you chose")+". Where do you want to go?");}S.resume=false;}
 const ACT={
   home(){S.resume=false;S.view="home";S.route=null;S.to=null;S.place=null;S.q="";S.typing=false;render();fitAll();},
   untype(){S.typing=false;S.q="";render();},
   goto(){setTo(S.place);}, iamhere(){S.to=null;setFrom({room:S.place});},
   pickfrom(){hideToast();S.near=GPS.near;S.view="from";S.q="";render();}, pickto(){S.view="home";S.route=null;S.q="";S.typing=!wide();render();},
   backroute(){S.q="";if(S.resume){S.resume=false;S.view="walk";GPS.follow=true;render();centre();return;}if(S.to)calc();else ACT.home();},
-  tapmap(){hideToast();S.view="mapfrom";S.route=null;render();const q=ME.p||(GPS.near&&GPS.p);if(q)fitTo([[q[0]-190,q[1]-190],[q[0]+190,q[1]+190]],2,10);else fitAll();},
+  tapmap(){hideToast();S.view="mapfrom";S.route=null;render();const q=ME.man?ME.p:GPS.near&&guess();if(q)fitTo([[q[0]-190,q[1]-190],[q[0]+190,q[1]+190]],2,10);else fitAll();},
   usegps(){ME.man=false;startGPS(ok=>{if(ok&&!sharp())weak();else if(ok)setFrom({pt:GPS.p,gps:true});else if(GPS.on){S.from={room:byId[C.mainEntrance]};if(S.to&&S.to!==S.from.room)calc();else ACT.home();}});},
   walk(){compass();motion(onSteps);if(ME.p&&ME.moved&&S.view==="route"){S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});S.route=route(S.from,S.to)||S.route;}
-    const man=!(S.from.gps&&GPS.near);S.view="walk";S.i=0;S.along=0;S.wrong=0;setMe(S.route.pts[0],man);GPS.follow=true;if(V.k<1.3)V.k=1.3;render();moveTo(0);
+    const man=!(S.from.gps&&GPS.near);S.view="walk";S.i=0;S.along=0;S.wrong=0;VO.said={};setMe(S.route.pts[0],man,!man);GPS.follow=true;if(V.k<1.3)V.k=1.3;render();moveTo(0);
     if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.lock=l).catch(()=>{});
     setTimeout(()=>{if(!MO.seen&&S.view==="walk")toast("This phone is not sharing its motion sensor, so the dot cannot follow your steps. Press “Next step” at each turn.",10000);},3000);},
-  fixspot(){S.near=false;S.resume=true;S.view="from";S.q="";GPS.follow=false;render();},
+  listen(){listen();},
+  typeplace(){S.view="from";S.near=false;S.q="";render();$("#q").focus();},
+  acceptgps(){setFrom({pt:GPS.p,gps:true});},
+  fixplace(){hideToast();S.resume=S.view==="walk";GPS.near?weak():ACT.pickfrom();},
+  skiplocate(){if(S.resume)return ACT.backroute();if(S.to)calc();else ACT.home();},
+  fixspot(){S.near=false;S.resume=true;const q=ME.p;S.q="";GPS.follow=false;if(GPS.near)weak();else{S.view="from";render();}if(q)fitTo([[q[0]-170,q[1]-150],[q[0]+170,q[1]+150]],2,6);},
   regps(){hideToast();ME.man=false;ME.p=null;startGPS(ok=>{if(ok){setMe(GPS.p,false);GPS.follow=true;centre();if(!sharp())weak();}});},
   next(){GPS.follow=true;const n=S.i+1;moveTo(n===S.route.steps.length-1?S.route.len:alongOf(S.route.steps[n].at).at);}, prev(){GPS.follow=true;const n=S.i-1;moveTo(n?alongOf(S.route.steps[n].at).at:0);},
-  endwalk(){GPS.follow=false;if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});calc();},
+  endwalk(){try{speechSynthesis.cancel();}catch(e){}GPS.follow=false;if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});calc();},
   async share(){const u=new URL(location.href.split(/[?#]/)[0]);u.searchParams.set("to",S.to.id);if(S.from&&S.from.room)u.searchParams.set("from",S.from.room.id);const d={title:"GMU Campus Navigator",text:"Directions to "+S.to.name,url:u.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u.href);toast("Link copied.",3000);}}catch(e){if(e.name!=="AbortError")toast("Copy this link: "+esc(u.href));}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.act)ACT[b.dataset.act]();
   else if(b.dataset.cat){S.near=b.dataset.cat==="near";if(!S.near)S.cat=b.dataset.cat;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));$("#list").innerHTML=listHTML();$("#list").scrollTop=0;}
-  else if(b.dataset.pick){const r=byId[b.dataset.pick];S.view==="from"?setFrom({room:r}):setTo(r);}});
+  else if(b.dataset.pick){const r=byId[b.dataset.pick];S.view==="from"||S.view==="locate"?setFrom({room:r}):setTo(r);}});
 $("#sheet").addEventListener("input",e=>{if(e.target.id!=="q")return;S.q=e.target.value;$(".chips").hidden=!!S.q.trim();$("#list").innerHTML=listHTML();});
 $("#sheet").addEventListener("focusin",e=>{if(e.target.id==="q"&&S.view==="home"&&!S.typing&&!wide()){S.typing=true;render();$("#q").focus();}});
 $("#sheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"&&S.q.trim()){const b=$("#list [data-pick]");if(b)b.click();}});
 $("#fit").onclick=()=>{GPS.follow=false;S.route?fitTo(S.route.pts):fitTo([[150,250],[1826,1660]],2,6);};
+const vb=()=>$("#voice").setAttribute("aria-pressed",VO.on);vb();
+$("#voice").onclick=()=>{VO.on=!VO.on;store.set("gmu-voice",VO.on);vb();if(VO.on){VO.say(S.view==="walk"?S.route.steps[S.i].head:"Spoken directions are on.");toast("Spoken directions are on.",2500);}else{try{speechSynthesis.cancel();}catch(e){}toast("Spoken directions are off.",2500);}};
 $("#north").onclick=()=>toast("The red needle points north. The main entrance side of the campus faces north-east.",5000);
 $("#locate").onclick=()=>{if(SVMODE)return SV.pos&&SV.centre();compass();motion(onSteps);
   if(ME.p&&ME.man){GPS.follow=true;centre();if(S.view!=="walk")toast('This is the spot you chose. It moves as you walk.<br><button data-act="pickfrom">Change it</button><button data-act="regps">Use GPS</button>',7000);return;}
@@ -715,7 +769,8 @@ if(SVMODE){render();fitAll();}
 else{render();
 const f=byId[(Q.get("from")||"").toLowerCase()],t=byId[(Q.get("to")||"").toLowerCase()];
  if(f){S.from={room:f};setMe(f.door,true);}
- if(t&&t!==f)setTo(t);else{render();fitAll();if(f)toast("You are at "+esc(f.name)+". Choose where you want to go.");}
+ if(t&&t!==f)setTo(t);else{render();fitAll();if(f)toast("You are at "+esc(f.name)+". Choose where you want to go.");
+   else if(!SETUP)startGPS(ok=>{if(ok&&!ME.man&&S.view==="home"&&!S.q)weak();});}
  if(SETUP)toast("Setup mode: tap the map to read plan and GPS positions.");}
 </script>
 </body>
