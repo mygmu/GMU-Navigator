@@ -286,6 +286,21 @@ button:active{opacity:.72}
 .find input::-webkit-search-cancel-button{display:none}
 .find button{flex:none;width:46px;height:46px;border-radius:23px;border:0;background:var(--maroon);display:grid;place-items:center;padding:0}
 .find button svg{color:#fff;width:22px;height:22px}
+.find button{position:relative;transition:transform .15s var(--ease)}
+.find button:active{transform:scale(.88);opacity:1}
+.wave{display:none;align-items:center;gap:3px;height:22px}
+.wave i{width:3.5px;height:20px;border-radius:2px;background:#fff;transform:scaleY(.3);animation:wave .8s ease-in-out infinite alternate}
+.wave i:nth-child(2){animation-delay:-.55s}.wave i:nth-child(3){animation-delay:-.25s}.wave i:nth-child(4){animation-delay:-.7s}
+.listening{border-color:#E0243F;box-shadow:0 0 0 4px rgba(224,36,63,.18)}
+.listening input::placeholder{color:#B3152D;font-weight:600}
+.listening button{background:#E0243F}
+.listening button svg{display:none}.listening .wave{display:flex}
+.listening button::before,.listening button::after{content:"";position:absolute;inset:0;border-radius:50%;background:#E0243F;z-index:-1;animation:ripple 1.5s ease-out infinite}
+.listening button::after{animation-delay:.75s}
+.find button{z-index:0}
+@keyframes wave{to{transform:scaleY(1)}}
+@keyframes ripple{from{transform:scale(1);opacity:.45}to{transform:scale(1.75);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wave i{animation-duration:2s}.listening button::before,.listening button::after{animation:none;opacity:0}}
 .scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
 ul,ol{list-style:none;margin:0;padding:0}
 .item{width:100%;border:0;border-top:1px solid var(--hair);background:none;text-align:left;padding:10px 18px;min-height:58px;display:flex;gap:12px;align-items:center}
@@ -648,12 +663,27 @@ function heard(t){let q=t.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b(t
   else if(n)h=h.filter(r=>r.num===n&&(!/p ?b ?l/.test(q)||r.id.startsWith("pbl"))).sort((a,b)=>b.id.startsWith("lh")-a.id.startsWith("lh"));
   if(!h.length){const w=q.split(" ").filter(x=>x.length>3);h=R.map(r=>[r,w.filter(x=>r.key.includes(" "+x)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
   return h;}
-function listen(){if(!SR)return;try{speechSynthesis.cancel();}catch(e){}const from=S.view==="locate",rec=new SR();rec.lang=/^en/i.test(navigator.language)?navigator.language:"en-IN";rec.maxAlternatives=3;let got=false;
-  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript),h=alts.map(heard).find(x=>x.length)||[];hideToast();
-    if(!h.length){toast(`I heard “${esc(alts[0])}”, but no place matches. Try again, or type it.`);return;}if(from){const r=h[0],B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(h[0]);};
-  rec.onerror=e=>{got=true;toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"The microphone is blocked for this page. Allow it in your browser settings, or type the place.":"I did not hear that. Try again, or type the place.");};
-  rec.onend=()=>{if(!got)toast("I did not hear anything. Try again, or type the place.");};
-  toast(from?"Listening. Say where you are, for example “Lecture Hall 18”.":"Listening. Say where you want to go, for example “Lecture Hall 18”.",9000);try{rec.start();}catch(e){}}
+/* ---------- Microphone ----------
+   Every press answers at once: a short sound, a pulsing red button, moving bars and "Listening". */
+let AC=null,REC=null;
+function chime(kind){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=AC||new A();if(AC.state==="suspended")AC.resume();
+    const notes={on:[[660,0],[990,.09]],ok:[[784,0],[1047,.08],[1319,.16]],off:[[660,0],[440,.1]]}[kind],t=AC.currentTime+.01;
+    for(const[f,d]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.28,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.15);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.17);}}catch(e){}
+  if(navigator.vibrate)navigator.vibrate(kind==="ok"?[25,40,25]:35);}
+function micLook(on){const f=$(".find"),b=f&&f.querySelector("button"),q=$("#q");if(!b)return;f.classList.toggle("listening",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Stop listening":"Say the place");
+  if(on){q.dataset.ph=q.dataset.ph||q.placeholder;q.value="";q.placeholder="Listening, speak now";}else if(q.dataset.ph)q.placeholder=q.dataset.ph;}
+function listen(){if(!SR)return;if(REC){REC.stop();return;}try{speechSynthesis.cancel();}catch(e){}hideToast();
+  const view=S.view,where=view==="locate",rec=REC=new SR();let last=[],done=false,err="";S.q="";const box=$("#list");if(box)box.innerHTML="";micLook(true);chime("on");
+  rec.lang=/^en/i.test(navigator.language)?navigator.language:"en-IN";rec.maxAlternatives=3;rec.interimResults=true;
+  const finish=()=>{if(done)return;done=true;REC=null;clearTimeout(limit);micLook(false);const q=$("#q");if(S.view!==view){return;}
+    if(!last.length){if(q)q.value="";chime("off");toast(err==="not-allowed"||err==="service-not-allowed"?"The microphone is blocked for this page. Allow it in your browser settings, or type the place.":err==="audio-capture"?"No microphone was found. Type the place.":"I did not hear anything. Press the microphone and try again.",5000);return;}
+    const h=last.map(heard).find(x=>x.length)||[];if(!h.length){if(q)q.value="";chime("off");toast(`I heard “${esc(last[0])}”, but no place matches. Try again, or type it.`,6000);return;}
+    chime("ok");const r=h[0];if(q)q.value=r.name;setTimeout(()=>{if(S.view!==view)return;if(where){const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(r);},450);};
+  rec.onresult=e=>{const x=e.results[e.results.length-1];last=[...x].map(a=>a.transcript);const q=$("#q");if(q)q.value=last[0];if(x.isFinal!==false){finish();try{rec.stop();}catch(e){}}};
+  rec.onerror=e=>{err=e.error;};rec.onend=finish;
+  const limit=setTimeout(()=>{try{rec.stop();}catch(e){}setTimeout(finish,600);},9000);
+  /* let the sound finish before the microphone opens */
+  setTimeout(()=>{if(done)return;try{rec.start();}catch(e){finish();}},220);}
 
 /* ---------- My position ----------
    GPS barely works inside the building, so the blue dot is moved by counting steps.
@@ -790,7 +820,7 @@ function listHTML(){const n=S.q.trim();if(!n)return"";const L=find(n).slice(0,12
   if(!L.length)return`<p class="note muted">No place matches “${esc(n)}”. Try a number such as 14, or a word such as pharmacy or toilet.</p>`;
   const D=S.view==="home"&&S.from?spread(S.from).D:null;
   return`<ul>${L.map(r=>`<li><button class="item" data-pick="${r.id}">${badge(r)}<b>${esc(r.name)}</b>${D?`<span class="d">${mtr(D.get(key(r.on.q))||0)}</span>`:""}</button></li>`).join("")}</ul>`;}
-const finder=(ph,label)=>`<div class="find">${I.find}<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${label}" placeholder="${ph}" value="${esc(S.q)}">${SR?`<button data-act="listen" aria-label="Say the place">${I.mic}</button>`:""}</div>`;
+const finder=(ph,label)=>`<div class="find">${I.find}<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${label}" placeholder="${ph}" value="${esc(S.q)}">${SR?`<button data-act="listen" aria-label="Say the place" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${I.mic}</button>`:""}</div>`;
 const shut=(a,l="Close")=>`<button class="x" data-act="${a}" aria-label="${l}">${I.x}</button>`;
 let lastView="";
 function render(){if(SVMODE){SV.render();return;}const e=$("#sheet"),bn=$("#banner"),v=S.view,w=v==="walk";let h="";document.body.classList.toggle("walking",w);bn.hidden=!w;e.classList.remove("typing","tall");
