@@ -203,11 +203,11 @@ const CAMPUS = {
     {id:"lh-first", screen:"top", name:"Lecture Hall – First Floor (55 seats)", short:"Lecture Hall", type:"hall", zone:3, box:[1077,513,1134,596], door:[1101,596]},
     /* layout = exact furniture of a room; the form is explained above "function exact" further down */
     /* enter = the entrance that visitors are sent to for this place */
-    {id:"testing-entrance", name:"Testing Center Entrance", short:"Testing Center Entrance", type:"exit", zone:3, pin:[552,941], door:[552,941], also:"exam examination assessment first floor"},
-    {id:"testing-1", enter:"testing-entrance", desks:1, name:"Testing Center Hall 1", short:"Testing Hall 1", type:"hall", zone:3, box:[538,609,635,794], door:[635,785], also:"exam examination assessment"},
+    {id:"testing-entrance", name:"Testing Center Entrance", short:"Testing Center Entrance", type:"exit", zone:3, pin:[627,799], door:[627,799], also:"exam examination assessment first floor"},
+    {id:"testing-1", enter:"testing-entrance", desks:1, name:"Testing Center Hall 1", short:"Testing Hall 1", type:"hall", zone:3, box:[538,609,635,794], door:[627,794], also:"exam examination assessment"},
     {id:"testing-2", enter:"testing-entrance", desks:1, name:"Testing Center Hall 2", short:"Testing Hall 2", type:"hall", zone:3, box:[622,513,920,608], door:[766,608], also:"exam examination assessment"},
-    {id:"testing-wait", enter:"testing-entrance", open:1, name:"Testing Center – Waiting Area and Lockers", short:"Waiting and lockers", type:"facility", zone:3, box:[571,833,621,889], door:[618,861], also:"exam"},
-    {id:"testing-office", enter:"testing-entrance", name:"Testing Center", type:"office", zone:3, box:[538,832,564,889], door:[559,889], also:"exam examination assessment testing office"},
+    {id:"testing-wait", open:1, name:"Testing Center – Waiting Area and Lockers", short:"Waiting and lockers", type:"facility", zone:3, box:[571,833,621,889], door:[618,861], also:"exam"},
+    {id:"testing-office", name:"Testing Center", type:"office", zone:3, box:[538,832,564,889], door:[559,889], also:"exam examination assessment testing office"},
     {id:"qa-dean", name:"Quality Assurance Dean's Office", short:"QA Dean's Office", type:"office", zone:3, box:[553,903,606,938], more:[[607,903,621,921]], door:[600,903], also:"qa ie"},
     /* Clinical simulation (TICSSS) and OSCE */
     {id:"ticsss", open:1, name:"Thumbay Institute of Clinical Simulation and Surgical Skills (TICSSS)", short:"TICSSS", type:"facility", zone:3, box:[1343,887,1404,921], door:[1372,908], also:"ticsss sim simulation reception"},
@@ -334,7 +334,7 @@ const CAMPUS = {
       [[638,1287],[1350,1287],[1350,927],[1350,908]], [[1350,908],[1394,908],[1394,560]],                       /* bottom and right corridors */
       [[1168,618],[1168,560],[1394,560]], [[1101,618],[1101,599]],                                   /* OSCE corridor, lecture hall */
       [[646,619],[630,619],[590,602],[545,602]], [[654,618],[654,592],[628,592],[628,546]],          /* inside the exam halls */
-      [[638,953],[552,953],[552,942]],                                                               /* Testing Center entrance */
+      [[638,850],[627,838],[627,799]],                                                               /* Testing Center entrance, at the corner of Testing Hall 1 */
       [[638,861],[618,861]], [[638,896],[600,896],[559,896],[559,891]],
       [[638,1018],[579,1018],[579,1081]], [[638,1216],[600,1216],[600,1250],[574,1250]],
       [[638,1291],[606,1291]], [[638,1287],[638,1352],[647,1352]],
