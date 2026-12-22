@@ -207,7 +207,8 @@ const CAMPUS = {
     {id:"testing-1", enter:"testing-entrance", desks:1, name:"Testing Center Hall 1", short:"Testing Hall 1", type:"hall", zone:3, box:[538,609,635,794], door:[635,785], also:"exam examination assessment"},
     {id:"testing-2", enter:"testing-entrance", desks:1, name:"Testing Center Hall 2", short:"Testing Hall 2", type:"hall", zone:3, box:[622,513,920,608], door:[766,608], also:"exam examination assessment"},
     {id:"testing-wait", enter:"testing-entrance", open:1, name:"Testing Center – Waiting Area and Lockers", short:"Waiting and lockers", type:"facility", zone:3, box:[571,833,621,889], door:[618,861], also:"exam"},
-    {id:"testing-office", name:"Testing Center – Offices", short:"Testing Offices", type:"office", zone:3, box:[553,903,606,938], more:[[607,903,621,921]], door:[558,938], also:"exam"},
+    {id:"testing-office", enter:"testing-entrance", name:"Testing Center", type:"office", zone:3, box:[538,832,564,889], door:[559,889], also:"exam examination assessment testing office"},
+    {id:"qa-dean", name:"Quality Assurance Dean's Office", short:"QA Dean's Office", type:"office", zone:3, box:[553,903,606,938], more:[[607,903,621,921]], door:[600,903], also:"qa ie"},
     /* Clinical simulation (TICSSS) and OSCE */
     {id:"ticsss", open:1, name:"Thumbay Institute of Clinical Simulation and Surgical Skills (TICSSS)", short:"TICSSS", type:"facility", zone:3, box:[1343,887,1404,921], door:[1372,908], also:"ticsss sim simulation reception"},
     {id:"ticsss-desk", desk:1, name:"TICSSS Reception Desk", short:"Reception", type:"facility", zone:3, box:[1350,895,1371,900], door:[1361,903], also:"simulation"},
@@ -239,7 +240,7 @@ const CAMPUS = {
     {id:"qa-ie", layout:[["table",[579,971,585,985],"right"],["side",[590,968.5,620,974.5],"up",4]], name:"Quality Assurance Department (QA & IE)", short:"QA & IE", type:"office", zone:1, box:[572,967,622,990], door:[622,985], also:"qa and ie institutional effectiveness"},
     {id:"chancellor-reception", layout:[["table",[546,1010,553,1022],"right","laptop"],["table",[582,997,589,1015],"right","pc"]], name:"Chancellor's Office – Reception", short:"Chancellor Reception", type:"office", zone:1, box:[538,991,622,1025], door:[622,1018]},
     {id:"chancellor-conference", name:"Conference Room – Chancellor's Office", short:"Conference Room", type:"office", zone:1, box:[538,1045,571,1082], door:[571,1076]},
-    {id:"chancellor", name:"Chancellor's Office", type:"office", zone:1, box:[538,1084,622,1128], door:[578,1084]},
+    {id:"chancellor", layout:[["big",[592,1093,602,1121],"left"],["sofa",[539.5,1096,548,1118],"right"],["sofa",[552,1118.5,574,1127],"up"]], name:"Chancellor's Office", type:"office", zone:1, box:[538,1084,622,1128], door:[578,1084]},
     {id:"board-room", name:"Board Room", type:"office", zone:1, box:[538,1129,622,1207], door:[622,1137]},
     {id:"vc-academic", name:"Vice Chancellor Academic Office", short:"VC Academic", type:"office", zone:1, box:[572,1208,622,1255], door:[622,1216]},
     {id:"vice-chancellor", name:"Vice Chancellor's Office", short:"Vice Chancellor", type:"office", zone:1, box:[538,1243,571,1308], door:[571,1250], also:"vc"},
@@ -334,7 +335,7 @@ const CAMPUS = {
       [[1168,618],[1168,560],[1394,560]], [[1101,618],[1101,599]],                                   /* OSCE corridor, lecture hall */
       [[646,619],[630,619],[590,602],[545,602]], [[654,618],[654,592],[628,592],[628,546]],          /* inside the exam halls */
       [[638,953],[552,953],[552,942]],                                                               /* Testing Center entrance */
-      [[638,861],[618,861]], [[638,896],[600,896]],
+      [[638,861],[618,861]], [[638,896],[600,896],[559,896],[559,891]],
       [[638,1018],[579,1018],[579,1081]], [[638,1216],[600,1216],[600,1250],[574,1250]],
       [[638,1291],[606,1291]], [[638,1287],[638,1352],[647,1352]],
       [[708,1287],[708,1349]], [[757,1287],[757,1334],[749,1334]], [[842,1287],[842,1340]], [[880,1287],[880,1340],[876,1352]],
@@ -349,11 +350,12 @@ const CAMPUS = {
       2:[[1110,1277,1405,1395],[1341,965,1462,1341],[1286,967,1342,1006]],
       3:[[590,509,923,629],[533,563,656,940],[540,939,623,967],[921,588,1078,629],[1075,509,1404,629],[1340,563,1462,939],[1341,936,1376,968],[903,859,1093,1045],[869,988,905,1013]]
     },
-    plain: [[593,513,621,541,3],[960,590,1042,600,3],[538,797,570,831,3],[571,797,618,831,3],[538,832,564,889,3],[538,890,552,938,3],[607,922,621,938,3],[1333,570,1383,607,3],[1374,923,1405,937,3],
+    plain: [[593,513,621,541,3],[960,590,1042,600,3],[538,797,570,831,3],[571,797,618,831,3],[538,890,552,938,3],[607,922,621,938,3],[1333,570,1383,607,3],[1374,923,1405,937,3],
       [538,967,571,990,1],[538,1026,571,1044,1],[588,1027,622,1050,1],[588,1051,622,1082,1],[538,1208,571,1242,1],[538,1309,555,1340,1],[593,1346,621,1366,1],[833,1345,851,1392,1],
       [888,1308,901,1344,1],[950,1306,975,1331,1],[1010,1327,1044,1345,1],[1012,1291,1040,1303,1],[892,1405,913,1445,1],[914,1408,930,1445,1],[912,1450,978,1486,1],[1019,1450,1082,1486,1],[912,1564,953,1579,1],[1056,1568,1082,1615,1],
       [1167,1351,1200,1392,2],[1202,1296,1220,1333,2],[1219,1351,1256,1392,2],[1361,968,1398,986,2],[1399,968,1416,997,2],[1417,968,1459,1015,2],[1361,1017,1373,1040,2],[1417,1042,1459,1064,2],[1427,1287,1459,1338,2]],
     terrace: [[656,630,742,966],[656,1007,742,1275],[743,630,925,713],[1070,630,1253,713],[1254,630,1340,966],[1254,1007,1340,1275],[743,1192,872,1275],[1122,1192,1253,1275]],
+    walls: [[565,888,616,890.4]],   /* low walls: Testing Center waiting area */
     voids: [[971,1507,1025,1560]],
     areas: [{t:"Testing|Center",at:[586,700]},{t:"Clinical|Simulation",at:[1430,770]},{t:"Chancellor's|Office",at:[580,1100]},{t:"Precision|Medicine",at:[1000,1372]},{t:"Diagnostic|Labs",at:[1405,1200]},{t:"President's|Section",at:[998,1535]},{t:"Library",at:[998,925]}],
     gardens: [[758,730,900,870],[1098,730,1238,870],[758,1030,900,1178],[1098,1030,1238,1178]]
@@ -569,7 +571,7 @@ const ground=p=>fl(p)?[p[0]-OFF,p[1]]:p;
 {const F=C.first,pt=p=>[p[0]+OFF,p[1]],bx=b=>b.map((v,i)=>i===0||i===2?v+OFF:v);
   for(const r of F.rooms){r.door=pt(r.door);if(r.label)r.label=pt(r.label);if(r.box)r.box=bx(r.box);if(r.more)r.more=r.more.map(bx);R.push(r);}
   C.indoor.push(...F.indoor.map(l=>l.map(pt)));for(const z in F.floors)C.floors[z].push(...F.floors[z].map(bx));
-  C.plain.push(...F.plain.map(bx));C.gardens.push(...F.gardens.map(bx));C.areas.push(...F.areas.map(a=>({t:a.t,at:pt(a.at)})));C.terrace=F.terrace.map(bx);C.voids=F.voids.map(bx);C.limited=F.limited.map(a=>({...a,box:bx(a.box)}));}
+  C.plain.push(...F.plain.map(bx));C.gardens.push(...F.gardens.map(bx));C.areas.push(...F.areas.map(a=>({t:a.t,at:pt(a.at)})));C.terrace=F.terrace.map(bx);C.voids=F.voids.map(bx);C.walls=F.walls.map(bx);C.limited=F.limited.map(a=>({...a,box:bx(a.box)}));}
 const limit=p=>C.limited.find(a=>p[0]>a.box[0]&&p[0]<a.box[2]&&p[1]>a.box[1]&&p[1]<a.box[3]);
 /* ---------- Survey corrections: applied on top of CAMPUS ---------- */
 const BASE=JSON.stringify(R), SVMODE=new URLSearchParams(location.search).has("survey"), SHIFT=[0,0], WALKED=[];
@@ -808,14 +810,20 @@ const kindOf=r=>{const n=r.name.toLowerCase();if(/zebra ?fish/.test(n))return"fi
 const slab=(P,z0,z1,top,side)=>{const lo=P.map(p=>CAM.to(p,z0)),hi=P.map(p=>CAM.to(p,z1));g2.fillStyle=side;for(let i=0;i<4;i++){const j=(i+1)%4;if((lo[j][0]-lo[i][0])*(hi[i][1]-lo[i][1])-(lo[j][1]-lo[i][1])*(hi[i][0]-lo[i][0])>0)poly([lo[i],lo[j],hi[j],hi[i]]);}g2.fillStyle=top;poly(hi);};
 const vv0=(x,y)=>(x-V.cx)*Math.sin(V.rot)+(y-V.cy)*Math.cos(V.rot);
 /* exact furniture from "layout" in the room data, on the plan grid. Directions: where the person looks, up, right, down or left.
-   ["table",[left,top,right,bottom],"direction","pc" or "laptop"]   ["side",[left,top,right,bottom],"direction",number of places with a chair and a pc]   ["chair",[x,y],"direction"] */
+   ["table",[left,top,right,bottom],"direction","pc" or "laptop"]   ["side",[left,top,right,bottom],"direction",number of places with a chair and a pc]   ["chair",[x,y],"direction"]
+   ["big",[left,top,right,bottom],"direction"] = large executive desk with a high chair   ["sofa",[left,top,right,bottom],"direction"] */
 function exact(o){const G=[],O=fl(o.b)?OFF:0,D={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]},bx=(x0,y0,x1,y1,z0,z1,top,side)=>({b:[[x0+O,y0],[x1+O,y0],[x1+O,y1],[x0+O,y1]],z0,z1,top,side}),
     /* a box placed from a point: f forward, r to the right, seen from the person */
     at=(x,y,[dx,dy],f0,f1,r0,r1,...z)=>{const X=[x+dx*f0-dy*r0,x+dx*f1-dy*r1],Y=[y+dy*f0+dx*r0,y+dy*f1+dx*r1];return bx(Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y),...z);},grp=(x,y,...p)=>G.push({c:[x+O,y],p});
   const chair=(x,y,d)=>grp(x,y,at(x,y,d,-.7,.7,-.7,.7,0,3.4,"#555C69","#3C424D"),at(x,y,d,-2.4,2.4,-2.4,2.4,3.4,4.5,"#4A6FA5","#34517C"),at(x,y,d,-2.6,-1.7,-2.3,2.3,4.5,10,"#4A6FA5","#34517C"));
   const pc=(x,y,d)=>[at(x,y,d,.5,1.3,-.5,.5,6.7,7.6,"#30353F","#30353F"),at(x,y,d,.6,1.3,-2.7,2.7,7.6,11.4,"#20242C","#2B303A"),{...at(x,y,d,.3,.6,-2.4,2.4,7.9,11.1,"#6FB2F2","#6FB2F2"),lit:d},at(x,y,d,-2.2,-.9,-2,2,6.7,7,"#F3F5F8","#C2C8D2")];
   const laptop=(x,y,d)=>[at(x,y,d,-2,1,-2.4,2.4,6.7,7.1,"#AEB7C5","#7D8899"),at(x,y,d,-1.5,-.1,-2,2,7.1,7.2,"#3A404C","#3A404C"),at(x,y,d,1,1.4,-2.4,2.4,7.1,10.3,"#C5CCD8","#99A3B4"),{...at(x,y,d,.8,1,-2.1,2.1,7.4,10,"#6FB2F2","#6FB2F2"),lit:d}];
-  for(const[k,p,dir,x]of o.r.layout){const d=D[dir];if(k==="chair"){chair(p[0],p[1],d);continue;}const[x0,y0,x1,y1]=p,mx=(x0+x1)/2,my=(y0+y1)/2,half=d[0]?(x1-x0)/2:(y1-y0)/2,long=d[0]?y1-y0:x1-x0,legs=d[0]?[bx(x0+.6,y0+.5,x1-.6,y0+2.6,0,5.8,"#C9A477","#A58257"),bx(x0+.6,y1-2.6,x1-.6,y1-.5,0,5.8,"#C9A477","#A58257")]:[bx(x0+.5,y0+.6,x0+2.6,y1-.6,0,5.8,"#C9A477","#A58257"),bx(x1-2.6,y0+.6,x1-.5,y1-.6,0,5.8,"#C9A477","#A58257")],P=[...legs,bx(x0,y0,x1,y1,5.8,6.7,"#DDBB8E","#B08C60")],n=k==="side"?x:1;
+  for(const[k,p,dir,x]of o.r.layout){const d=D[dir];if(k==="chair"){chair(p[0],p[1],d);continue;}const[x0,y0,x1,y1]=p,mx=(x0+x1)/2,my=(y0+y1)/2;
+    if(k==="sofa"){const f=d[0]?(x1-x0)/2:(y1-y0)/2,w=d[0]?(y1-y0)/2:(x1-x0)/2,n=Math.max(1,Math.round((2*w-4)/7)),c="#7A2E3B",e="#5A1F2A",m="#93414F",P=[at(mx,my,d,-f,f,-w,w,.8,3.2,e,e)];for(let i=0;i<n;i++){const u=-w+2+(2*w-4)*i/n,v=-w+2+(2*w-4)*(i+1)/n;P.push(at(mx,my,d,-f+2.2,f,u+.15,v-.15,3.2,4.8,m,c));}
+      const B=at(mx,my,d,-f,-f+2.2,-w,w,.8,9,c,e),A=[at(mx,my,d,-f,f,-w,-w+2,.8,6.6,c,e),at(mx,my,d,-f,f,w-2,w,.8,6.6,c,e)];grp(mx,my,...P);G[G.length-1].turn={B,A,d};continue;}
+    if(k==="big"){const f=d[0]?(x1-x0)/2:(y1-y0)/2,w=d[0]?(y1-y0)/2:(x1-x0)/2,cx=mx-d[0]*(f+4),cy=my-d[1]*(f+4);grp(mx,my,at(mx,my,d,-f+1,f-1,-w+1,-w+6,0,6,"#5A3A22","#452B18"),at(mx,my,d,-f+1,f-1,w-6,w-1,0,6,"#5A3A22","#452B18"),at(mx,my,d,f-1.6,f-.8,-w+1,w-1,0,6,"#5A3A22","#4F331D"),at(mx,my,d,-f,f,-w,w,6,7.2,"#8A5A34","#6B4425"),at(mx,my,d,-1.6,1.6,-3.4,3.4,7.2,7.4,"#2A2F3A","#2A2F3A"),at(mx,my,d,1.8,2.4,-1.6,1.6,7.2,8.6,"#D9B25A","#B58F3C"));
+      grp(cx,cy,at(cx,cy,d,-.9,.9,-.9,.9,0,3.6,"#3A3F4A","#2A2E37"),at(cx,cy,d,-3.1,3.1,-3.1,3.1,3.6,5,"#23272F","#171A20"),at(cx,cy,d,-3.3,-2.1,-3,3,5,13.2,"#23272F","#171A20"),at(cx,cy,d,-2,2.2,-3.6,-2.8,5,7,"#3A3F4A","#23272F"),at(cx,cy,d,-2,2.2,2.8,3.6,5,7,"#3A3F4A","#23272F"));continue;}
+    const half=d[0]?(x1-x0)/2:(y1-y0)/2,long=d[0]?y1-y0:x1-x0,legs=d[0]?[bx(x0+.6,y0+.5,x1-.6,y0+2.6,0,5.8,"#C9A477","#A58257"),bx(x0+.6,y1-2.6,x1-.6,y1-.5,0,5.8,"#C9A477","#A58257")]:[bx(x0+.5,y0+.6,x0+2.6,y1-.6,0,5.8,"#C9A477","#A58257"),bx(x1-2.6,y0+.6,x1-.5,y1-.6,0,5.8,"#C9A477","#A58257")],P=[...legs,bx(x0,y0,x1,y1,5.8,6.7,"#DDBB8E","#B08C60")],n=k==="side"?x:1;
     for(let i=0;i<n;i++){const u=n>1?long*((i+.5)/n-.5):0,X=mx+(d[0]?0:u),Y=my+(d[0]?u:0);if(k==="side"||x==="pc")P.push(...pc(X,Y,d));else if(x==="laptop")P.push(...laptop(X,Y,d));chair(X-d[0]*(half+3),Y-d[1]*(half+3),d);}
     grp(mx,my,...P);}
   return{G};}
@@ -859,7 +867,8 @@ function fit3(o){if(o.r.layout)return exact(o);const r=o.r,b=o.i.map((v,i)=>i<2?
     const room=T-17,m2=Math.min(5,Math.floor(room/21));for(let j=0;j<m2;j++){const t=15+(room-m2*21>0?(room-m2*21)/2:0)+j*21;const k=bench(t+3,t+11,0,j+n0);for(let i=0;i<k;i+=2)stool(2+(S-4)*(i+.5)/k,(i/2+j)%2?t+.6:t+13.4);}}
   return{G,S,T,at};}
 function pieces(K,small){const L=K.G.map(g=>({g,d:vv0(g.c[0],g.c[1])})).sort((a,b)=>a.d-b.d);
-  for(const{g}of L){const c=CAM.to(g.c,4);if(g.p.length<8&&(c[0]<-40||c[0]>W+40||c[1]<-40||c[1]>H+60))continue;for(const p of g.p){if(p.lit&&p.lit[0]*Math.sin(V.rot)+p.lit[1]*Math.cos(V.rot)>.1)continue;   /* a screen is seen only from its front */
+  for(const{g}of L){if(g.turn){const{B,A,d}=g.turn,e=d[0]*Math.sin(V.rot)+d[1]*Math.cos(V.rot);g.p0=g.p0||g.p;const s=A.map(a=>({a,v:vv0((a.b[0][0]+a.b[2][0])/2,(a.b[0][1]+a.b[2][1])/2)})).sort((x,y)=>x.v-y.v).map(x=>x.a);g.p=e>=0?[B,s[0],...g.p0,s[1]]:[s[0],...g.p0,s[1],B];}   /* sofa: the back and arms are drawn before or after the seat, depending on the view */
+    const c=CAM.to(g.c,4);if(g.p.length<8&&(c[0]<-40||c[0]>W+40||c[1]<-40||c[1]>H+60))continue;for(const p of g.p){if(p.lit&&p.lit[0]*Math.sin(V.rot)+p.lit[1]*Math.cos(V.rot)>.1)continue;   /* a screen is seen only from its front */
       if(p.l){if(small)continue;const a=CAM.to(p.l[0][0],p.l[0][1]),b=CAM.to(p.l[1][0],p.l[1][1]);g2.strokeStyle=p.c;g2.lineWidth=Math.max(.8,p.w*V.k);g2.lineCap="round";g2.beginPath();g2.moveTo(a[0],a[1]);g2.lineTo(b[0],b[1]);g2.stroke();}
       else if(!small||p.z1-p.z0>2||p.z0<6.6&&p.z1-p.z0>.6)slab(p.b,p.z0,p.z1,p.top,p.side);}
     if(g.books&&V.k>.95)spines(g.p[0]);
@@ -1008,7 +1017,7 @@ function scene(){CAM=cam(V);const k=V.k;g2.setTransform(DPR,0,0,DPR,0,0);taken=[
   if(h)for(const o of SF)if(!st(o)&&(o.r!==sel||!sel)&&!(op>=1&&isHall(o)))solid(o,h,null,o.side);
   for(const r of RF)if(r.desk){const b=r.box,on=r===sel;if(V.pit>.03)box3([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],7,on?SELC:"#C99A68",on?"#641020":"#8E653C");else{g2.fillStyle=on?SELC:"#C99A68";poly(quad(b));}}
     else if(r.open&&r===sel){g2.fillStyle="rgba(142,27,45,.16)";for(const b of boxes(r))poly(quad(b));}
-  {const vv=o=>(o.b[0]+o.b[2]-2*V.cx)*Math.sin(V.rot)+(o.b[1]+o.b[3]-2*V.cy)*Math.cos(V.rot);const L3=SF.filter(o=>isHall(o)||st(o));if(F&&op>0&&!off(quad([OFF+905,860,OFF+1092,1044],0)))L3.push({b:[OFF+905,860,OFF+1092,1044],lib:1});for(const o of L3.sort((a,b)=>(a.lib?-1e9:vv(a))-(b.lib?-1e9:vv(b))))o.lib?library():st(o)?(isLift(o.r)?liftStill:stairs)(o,o.r===sel):o.r.type==="office"||o.r.type==="lab"?furnished(o,o.r===sel):hall(o,o.r===sel);}
+  {const vv=o=>(o.b[0]+o.b[2]-2*V.cx)*Math.sin(V.rot)+(o.b[1]+o.b[3]-2*V.cy)*Math.cos(V.rot);const L3=SF.filter(o=>isHall(o)||st(o));if(F&&op>0&&!off(quad([OFF+905,860,OFF+1092,1044],0)))L3.push({b:[OFF+905,860,OFF+1092,1044],lib:1});for(const b of C.walls)if(on(b)&&!off(quad(b,0)))L3.push({b,wall:1});for(const o of L3.sort((a,b)=>(a.lib?-1e9:vv(a))-(b.lib?-1e9:vv(b))))o.lib?library():o.wall?slab([[o.b[0],o.b[1]],[o.b[2],o.b[1]],[o.b[2],o.b[3]],[o.b[0],o.b[3]]],0,h?10:0,"#F4F6FA","#A3AEC2"):st(o)?(isLift(o.r)?liftStill:stairs)(o,o.r===sel):o.r.type==="office"||o.r.type==="lab"?furnished(o,o.r===sel):hall(o,o.r===sel);}
   g2.lineWidth=1;g2.strokeStyle="rgba(255,255,255,.9)";
   for(const o of SF)if(!st(o)&&(o.r!==sel||!sel)){if(isHall(o)){if(op>=1)continue;g2.globalAlpha=1-op;}g2.strokeStyle="rgba(255,255,255,.9)";g2.lineWidth=1;if(solid(o,h,o.c,null))g2.stroke();g2.globalAlpha=1;}
   if(rt)road(.55);
