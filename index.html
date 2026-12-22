@@ -488,7 +488,7 @@ function text(ls,x,y,{size=12,weight=600,color="#15171C",halo="rgba(255,255,255,
   g2.font=f;g2.textAlign="center";g2.textBaseline="middle";ls.forEach((l,i)=>{const yy=y-h/2+lh*(i+.5);if(halo){g2.strokeStyle=halo;g2.lineWidth=3;g2.lineJoin="round";g2.strokeText(l,x,yy);}g2.fillStyle=color;g2.fillText(l,x,yy);});return true;}
 function pinDrop(p,z){const q=CAM.to(p,z),x=q[0],y=q[1];g2.fillStyle="rgba(20,28,48,.25)";g2.beginPath();g2.ellipse(x,y,9,4,0,0,7);g2.fill();
   g2.fillStyle=SELC;g2.strokeStyle="#fff";g2.lineWidth=2.5;g2.beginPath();g2.moveTo(x,y);g2.bezierCurveTo(x-5,y-13,x-16,y-18,x-16,y-31);g2.arc(x,y-31,16,Math.PI,0);g2.bezierCurveTo(x+16,y-18,x+5,y-13,x,y);g2.closePath();g2.fill();g2.stroke();g2.fillStyle="#fff";g2.beginPath();g2.arc(x,y-31,6,0,7);g2.fill();}
-function meDot(p,ang,ask){const z=inRoom(p)&&!(openness()>.5&&R.some(r=>r.type==="hall"&&within(p,r.box)))?WALL:0,q=CAM.to(p,z),x=q[0],y=q[1],pc=Math.max(.35,Math.cos(V.pit));
+function meDot(p,ang,ask){const z=inRoom(p)&&!(openness()>.5&&(R.some(r=>r.type==="hall"&&within(p,r.box))||mine()))?WALL:0,q=CAM.to(p,z),x=q[0],y=q[1],pc=Math.max(.35,Math.cos(V.pit));
   g2.fillStyle="rgba(10,108,255,.16)";g2.beginPath();g2.ellipse(x,y,ask?30:24,(ask?30:24)*pc,0,0,7);g2.fill();
   if(ask){g2.strokeStyle="#0A6CFF";g2.lineWidth=1.5;g2.setLineDash([5,4]);g2.stroke();g2.setLineDash([]);}
   if(ang!=null){g2.save();g2.translate(x,y);g2.scale(1,pc);g2.rotate(ang*Math.PI/180);const gr=g2.createLinearGradient(0,0,0,-46);gr.addColorStop(0,"rgba(10,108,255,.55)");gr.addColorStop(1,"rgba(10,108,255,0)");g2.fillStyle=gr;g2.beginPath();g2.moveTo(0,0);g2.arc(0,0,46,-Math.PI/2-.5,-Math.PI/2+.5);g2.closePath();g2.fill();g2.restore();}
@@ -501,7 +501,7 @@ const inRoom=p=>SOLID.some(o=>p[0]>o.b[0]+2&&p[0]<o.b[2]-2&&p[1]>o.b[1]+2&&p[1]<
    Halls lose their roof and show rows of chairs facing a screen. The screen side comes from "screen" in the
    room data (top, right, bottom or left on the plan); without it, the short wall furthest from the door is used. */
 const openness=()=>V.pit>.03?Math.max(0,Math.min(1,(V.k-.7)/.25)):0;
-function furnish(r){if(r.kit)return r.kit;const b=r.box.map((v,i)=>i<2?v+2.5:v-2.5),w=b[2]-b[0],h=b[3]-b[1],d=r.door;
+function furnish(r){if(r.kit)return r.kit;if(r.type!=="hall")return r.kit={bare:1,rows:[]};const b=r.box.map((v,i)=>i<2?v+2.5:v-2.5),w=b[2]-b[0],h=b[3]-b[1],d=r.door;
   const side=r.screen||(h>=w?(Math.abs(d[1]-b[1])<Math.abs(d[1]-b[3])?"bottom":"top"):(Math.abs(d[0]-b[0])<Math.abs(d[0]-b[2])?"right":"left"));
   /* local frame: s runs along the screen wall, t runs from the screen to the back of the room */
   const up=side==="top"||side==="bottom",S0=up?w:h,T0=up?h:w,at=(s,t)=>side==="top"?[b[0]+s,b[1]+t]:side==="bottom"?[b[0]+s,b[3]-t]:side==="left"?[b[0]+t,b[1]+s]:[b[2]-t,b[1]+s];
@@ -516,10 +516,12 @@ function furnish(r){if(r.kit)return r.kit;const b=r.box.map((v,i)=>i<2?v+2.5:v-2
 const poly=(pts)=>{g2.beginPath();trace(pts);g2.fill();};
 const box3=(P,z,top,side)=>{const lo=P.map(p=>CAM.to(p,0)),hi=P.map(p=>CAM.to(p,z)),cw=(P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[1][1]-P[0][1])*(P[2][0]-P[0][0])>0?1:-1;g2.fillStyle=side;for(let i=0;i<4;i++){const j=(i+1)%4;if(((lo[j][0]-lo[i][0])*(hi[i][1]-lo[i][1])-(lo[j][1]-lo[i][1])*(hi[i][0]-lo[i][0]))*cw<=0)continue;poly([lo[i],lo[j],hi[j],hi[i]]);}g2.fillStyle=top;poly(hi);};
 function hall(o,sel){const r=o.r,b=o.i,lo=quad(b,0),hi=quad(b,WALL);if(off(lo.concat(hi)))return;
-  const K=furnish(r),at=K.at,base=sel?SELC:HALLC[r.zone],flat=(p,z)=>CAM.to(p,z);
+  const K=furnish(r),at=K.at,base=sel?SELC:K.bare?ROOMC[r.zone]:HALLC[r.zone],flat=(p,z)=>CAM.to(p,z);
   g2.fillStyle=sel?"#B0475A":mixc(base,"#FFFFFF",.52);poly(lo);
   const back=[],front=[];for(let i=0;i<4;i++){const j=(i+1)%4,A=lo[i],B=lo[j],E=hi[i];((B[0]-A[0])*(E[1]-A[1])-(B[1]-A[1])*(E[0]-A[0])>0?front:back).push([A,B,hi[j],E,i]);}
   for(const q of back){g2.fillStyle=mixc(base,q[4]%2?"#4A5678":"#FFFFFF",q[4]%2?.12:.14);poly(q.slice(0,4));}
+  const drawFront=()=>{for(const q of front){g2.fillStyle=sel?"rgba(142,27,45,.45)":mixc(base,"#5B6888",.22).replace("rgb","rgba").replace(")",",.42)");poly(q.slice(0,4));}g2.strokeStyle=sel?"#FFD9DF":"rgba(255,255,255,.95)";g2.lineWidth=Math.max(1.2,1.5*V.k);g2.lineJoin="round";g2.beginPath();trace(hi);g2.stroke();};
+  if(K.bare){drawFront();return;}
   /* screen */
   const[s0,s1]=K.wall,scr=(dz=0,g=0)=>{const m=(a,z,f)=>[a[0]+(z[0]-a[0])*f,a[1]+(z[1]-a[1])*f];return[flat(m(s0,s1,g),13.6-dz),flat(m(s0,s1,1-g),13.6-dz),flat(m(s0,s1,1-g),5+dz),flat(m(s0,s1,g),5+dz)];};
   const vv=p=>(p[0]-V.cx)*Math.sin(V.rot)+(p[1]-V.cy)*Math.cos(V.rot),mid=at(K.S0/2,K.T0/2),shows=vv(at(K.S0/2,0))<vv(mid)+K.T0*.42;
@@ -538,8 +540,7 @@ function hall(o,sel){const r=o.r,b=o.i,lo=quad(b,0),hi=quad(b,WALL);if(off(lo.co
     if(V.k>1)many(foot,legC);if(first){many(rest,backC);many(seat,seatC);}else{many(seat,seatC);many(rest,backC);}}
   /* near walls are glass, so the room stays visible */
   if(!shows)drawScreen();
-  for(const q of front){g2.fillStyle=sel?"rgba(142,27,45,.45)":mixc(base,"#5B6888",.22).replace("rgb","rgba").replace(")",",.42)");poly(q.slice(0,4));}
-  g2.strokeStyle=sel?"#FFD9DF":"rgba(255,255,255,.95)";g2.lineWidth=Math.max(1.2,1.5*V.k);g2.lineJoin="round";g2.beginPath();trace(hi);g2.stroke();}
+  drawFront();}
 
 function scene(){CAM=cam(V);const k=V.k;g2.setTransform(DPR,0,0,DPR,0,0);taken=[];
   const bg=g2.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#DCE4EE");bg.addColorStop(1,"#EDF1F5");g2.fillStyle=bg;g2.fillRect(0,0,W,H);
@@ -556,13 +557,13 @@ function scene(){CAM=cam(V);const k=V.k;g2.setTransform(DPR,0,0,DPR,0,0);taken=[
   const road=(a)=>{if(done&&done.length>1)lineOn(done,0,rw,"#9AA3B2",a);if(rest&&rest.length>1){if(a===1)lineOn(rest,0,rw+5,"#fff");lineOn(rest,0,rw,SELC,a);}};
   if(rt)road(1);
   const h=V.pit>.03?WALL:0,sel=S.view==="place"?S.place:S.view==="home"||S.view==="locate"?null:S.to;
-  const op=openness(),isHall=o=>op>0&&o.r&&o.r.type==="hall";
+  const op=openness(),my=meShown()&&mine(),isHall=o=>op>0&&o.r&&(o.r.type==="hall"||o.r===my);
   if(h)for(const o of SOLID)if((o.r!==sel||!sel)&&!(op>=1&&isHall(o)))solid(o,h,null,o.side);
   if(op>0){const vv=o=>(o.b[0]+o.b[2]-2*V.cx)*Math.sin(V.rot)+(o.b[1]+o.b[3]-2*V.cy)*Math.cos(V.rot);for(const o of SOLID.filter(isHall).sort((a,b)=>vv(a)-vv(b)))hall(o,o.r===sel);}
   g2.lineWidth=1;g2.strokeStyle="rgba(255,255,255,.9)";
   for(const o of SOLID)if(o.r!==sel||!sel){if(isHall(o)){if(op>=1)continue;g2.globalAlpha=1-op;}g2.strokeStyle="rgba(255,255,255,.9)";g2.lineWidth=1;if(solid(o,h,o.c,null))g2.stroke();g2.globalAlpha=1;}
   if(rt)road(.55);
-  if(sel&&sel.box&&!(op>=1&&sel.type==="hall"))for(const o of SOLID)if(o.r===sel&&solid(o,h,SELC,["#701322","#641020","#540C1A"])){g2.strokeStyle="rgba(255,255,255,.75)";g2.lineWidth=1.5;g2.stroke();}
+  if(sel&&sel.box&&!(op>=1&&(sel.type==="hall"||sel===my)))for(const o of SOLID)if(o.r===sel&&solid(o,h,SELC,["#701322","#641020","#540C1A"])){g2.strokeStyle="rgba(255,255,255,.75)";g2.lineWidth=1.5;g2.stroke();}
   /* labels */
   if(sel&&sel.box){const B=big(sel),q=CAM.to([(B[0]+B[2])/2,(B[1]+B[3])/2],h);if(!S.route||S.view==="place"||dist(sel.door,[(B[0]+B[2])/2,(B[1]+B[3])/2])*k/SX>46)text(wrap(short(sel),14),q[0],q[1],{color:"#fff",halo:null,size:13,force:true,pill:op>.5&&sel.type==="hall"?SELC:null});}
   if(rt){const a=CAM.to(rt[0]);if(S.view!=="walk"&&!meShown()){g2.fillStyle="#fff";g2.strokeStyle=SELC;g2.lineWidth=4;g2.beginPath();g2.arc(a[0],a[1],7,0,7);g2.fill();g2.stroke();}}
@@ -577,6 +578,7 @@ function scene(){CAM=cam(V);const k=V.k;g2.setTransform(DPR,0,0,DPR,0,0);taken=[
     if(!ls&&r.num&&w>tw(r.num,f)+5&&hh>11)ls=[r.num];if(ls)text(ls,c[0],c[1],{pill:r.type==="hall"&&op>.5?"rgba(255,255,255,.88)":null});}
   if(k>.5)for(const a of C.assembly){const q=CAM.to(a.at);text(["Assembly point "+a.zone,a.who],q[0],q[1],{size:11,color:"#17663A"});}
   if(rt)pinDrop(rt[rt.length-1],sel&&sel.box?0:0);else if(S.view==="place")pinDrop(S.place.door,0);
+  if(S.view==="walk"&&S.room)lineOn([ME.p,S.room.door],openness()>.5?0:h,4,SELC,1,[1,9]);
   if(SVMODE)SV.paint();else if(meShown())meDot(sharp()?ME.p:guess(),sharp()&&GPS.head!=null?GPS.head-UP+V.rot*180/Math.PI-(S.view==="walk"?S.bias||0:0):null,!sharp());
   $("#needle").setAttribute("transform",`rotate(${-UP+V.rot*180/Math.PI} 12 12)`);}
 const big=r=>r.big||(r.big=boxes(r).reduce((a,b)=>roomy(b)>roomy(a)?b:a));
@@ -594,7 +596,8 @@ function fitTo(pts,maxk=2.2,pad=40,rot=0,pit=pitch()){const f=free(),xs=pts.map(
 const fitAll=()=>fitTo([[400,262],[1590,1640]],2,0,0,FLAT?0:.6);   // gentler tilt for the whole building
 /* keep the blue dot in view; while walking the map turns so that ahead is up */
 function centre(){const f=free(),T={cx:ME.p[0],cy:ME.p[1],ax:(f.l+f.r)/2,ay:(f.t+f.b)/2,k:Math.max(V.k,1.1),pit:pitch()};
-  if(S.view==="walk"){T.k=Math.max(1.25,Math.min(V.k,2.6));T.ay=f.t+(f.b-f.t)*.66;if(!FLAT){T.rot=(-90-routeAt(S.hold?Math.max(0,S.along-.5):Math.min(S.route.len,S.along+1)).h)*Math.PI/180;T.pit=.95;}}go(T,600);}
+  if(S.view==="walk"&&S.room){T.k=Math.max(2.4,Math.min(V.k,4));T.pit=FLAT?0:.7;}
+  else if(S.view==="walk"){T.k=Math.max(1.25,Math.min(V.k,2.6));T.ay=f.t+(f.b-f.t)*.66;if(!FLAT){T.rot=(-90-routeAt(S.hold?Math.max(0,S.along-.5):Math.min(S.route.len,S.along+1)).h)*Math.PI/180;T.pit=.95;}}go(T,600);}
 
 /* drag, pinch, turn, wheel, tap */
 const ptr=new Map();let moved=0,pinch=null;
@@ -612,13 +615,13 @@ const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);pinch=null;
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();GPS.follow=false;if(e.shiftKey&&!SVMODE)around(W/2,H/2,()=>{V.rot+=e.deltaY*.002;});else zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0016));},{passive:false});
 cv.addEventListener("dblclick",e=>zoomAt(e.clientX,e.clientY,1.7));
-function pickAt(x,y){const c=cam(V),op=openness()>.5,t=c.from(x,y,V.pit>.03?WALL:0);if(op){const s=R.find(r=>r.type!=="hall"&&boxes(r).some(b=>within(t,b))),g=c.from(x,y),l=!s&&R.find(r=>r.type==="hall"&&within(g,r.box));if(l)return{r:l,p:g};}
+function pickAt(x,y){const c=cam(V),op=openness()>.5,t=c.from(x,y,V.pit>.03?WALL:0);if(op){const s=R.find(r=>r.type!=="hall"&&boxes(r).some(b=>within(t,b))),g=c.from(x,y),me=mine(),l=me&&boxes(me).some(b=>within(g,b))?me:!s&&R.find(r=>r.type==="hall"&&within(g,r.box));if(l)return{r:l,p:g};}
   const r=R.find(r=>boxes(r).some(b=>t[0]>b[0]&&t[0]<b[2]&&t[1]>b[1]&&t[1]<b[3]));
   if(r)return{r,p:t};const n=R.filter(r=>r.pin).map(r=>{const q=c.to(r.pin);return[r,Math.hypot(q[0]-x,q[1]-y)];}).sort((a,b)=>a[1]-b[1])[0];return n&&n[1]<22?{r:n[0],p:n[0].door}:{r:null,p:c.from(x,y)};}
 function tap(x,y){const{r,p}=pickAt(x,y);
   if(SVMODE){SV.tap(p,r);return;}
   if(SETUP){const m=P2M(p);toast(`Plan ${p.map(Math.round).join(", ")}. GPS ${(LAT0+m[1]/MY).toFixed(6)}, ${(LON0+m[0]/MX).toFixed(6)}${r?". id: "+esc(r.id):""}`);return;}
-  if(S.view==="locate"){if(r)setFrom({room:r,at:p});else if(snap(p).d<14)setFrom({pt:snap(p).q});else toast("Tap inside the building or on a path.",3000);return;}
+  if(S.view==="locate"||S.view==="confirm"){if(r){learn(p,r.id);setFrom({room:r,at:p});}else if(snap(p).d<14){const q=snap(p).q;learn(q);setFrom({pt:q});}else toast("Tap inside the building or on a path.",3000);return;}
   if(S.view==="walk")return;
   if(r){S.place=r;S.view="place";S.route=null;render();focus1(r);}}
 const focus1=r=>{const b=boxes(r);fitTo(b.length?b.flatMap(q=>[[q[0],q[1]],[q[2],q[3]]]):[[r.pin[0]-60,r.pin[1]-60],[r.pin[0]+60,r.pin[1]+60]],1.4,70,V.rot);};
@@ -647,7 +650,7 @@ function heard(t){let q=t.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b(t
   return h;}
 function listen(){if(!SR)return;try{speechSynthesis.cancel();}catch(e){}const from=S.view==="locate",rec=new SR();rec.lang=/^en/i.test(navigator.language)?navigator.language:"en-IN";rec.maxAlternatives=3;let got=false;
   rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript),h=alts.map(heard).find(x=>x.length)||[];hideToast();
-    if(!h.length){toast(`I heard “${esc(alts[0])}”, but no place matches. Try again, or type it.`);return;}from?setFrom({room:h[0]}):setTo(h[0]);};
+    if(!h.length){toast(`I heard “${esc(alts[0])}”, but no place matches. Try again, or type it.`);return;}if(from){const r=h[0],B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(h[0]);};
   rec.onerror=e=>{got=true;toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"The microphone is blocked for this page. Allow it in your browser settings, or type the place.":"I did not hear that. Try again, or type the place.");};
   rec.onend=()=>{if(!got)toast("I did not hear anything. Try again, or type the place.");};
   toast(from?"Listening. Say where you are, for example “Lecture Hall 18”.":"Listening. Say where you want to go, for example “Lecture Hall 18”.",9000);try{rec.start();}catch(e){}}
@@ -661,16 +664,22 @@ const meShown=()=>ME.p&&(ME.man||GPS.near);
 const sharp=()=>ME.man||ME.ok;
 const inside=(p,m=0)=>FL().some(([b])=>p[0]>b[0]-m/SX&&p[0]<b[2]+m/SX&&p[1]>b[1]-m/SY&&p[1]<b[3]+m/SY);
 /* best guess for a rough GPS reading: a point outside the walls is moved to the nearest corridor */
-function guess(){const p=GPS.p;if(!p||inside(p))return p;return SEG.filter(s=>!s.out).reduce((m,s)=>{const q=project(p,s);return q.d<m.d?q:m;},{d:1e9}).q;}
+function guess(){if(GPS.known&&!ME.man)return GPS.known.at;const p=GPS.p;if(!p||inside(p))return p;return SEG.filter(s=>!s.out).reduce((m,s)=>{const q=project(p,s);return q.d<m.d?q:m;},{d:1e9}).q;}
 function setMe(p,man,ok=false){ME.p=p;ME.man=man;ME.ok=ok&&!man;ME.moved=false;ME.away=0;}
 const stride=()=>store.get("gmu-stride")||.7;
 const MO={cb:null,on:false,seen:false};
 function motion(cb){if(cb)MO.cb=cb;const D=window.DeviceMotionEvent;try{if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}
-  if(MO.on)return;MO.on=true;let g=9.8,sm=0,armed=true,last=-1e9,wait=false;
-  addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;MO.seen=true;const m=Math.hypot(a.x,a.y,a.z);g+=(m-g)*.02;sm+=(m-g-sm)*.3;const t=performance.now();
-    if(armed&&sm>.75&&t-last>300){armed=false;const run=t-last<1600;last=t;if(run){MO.cb&&MO.cb(wait?2:1);wait=false;}else wait=true;}else if(sm<.1)armed=true;});}
+  if(MO.on)return;MO.on=true;let g=9.8,sm=0,armed=true,last=-1e9,run=[],spin=0;
+  /* Real walking is a steady rhythm. Moving, tilting or turning the phone in the hand is not counted:
+     four even beats in a row are needed before the dot moves, and a pause starts the count again. */
+  addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;MO.seen=true;const rr=e.rotationRate,m=Math.hypot(a.x,a.y,a.z),t=performance.now();
+    if(rr&&rr.alpha!=null)spin+=(Math.hypot(rr.alpha,rr.beta,rr.gamma)-spin)*.08;g+=(m-g)*.02;sm+=(m-g-sm)*.3;
+    if(t-last>1250)run=[];
+    if(armed&&sm>.85&&t-last>330){armed=false;const gap=t-last;last=t;if(spin>95||sm>9){run=[];return;}
+      if(gap<1250){run.push(gap);const L=run.slice(-3);if(Math.max(...L)/Math.min(...L)>(run.length>3?1.9:1.5)||(run.length<=3&&(gap<380||gap>950))){run=[];return;}if(run.length>=3)MO.cb&&MO.cb(run.length===3?4:1);}}
+    else if(sm<-.25)armed=true;});}
 /* walk freely along the corridors in the direction the phone points */
-function roam(m){if(GPS.head==null||!ME.p)return;const s=snap(ME.p);if(s.d>20)return;let at=s.q;const G=graph(s),want=GPS.head-UP-90;let k=key(at),from=null;
+function roam(m){if(GPS.head==null||!ME.p)return;const rm=mine();if(rm){if(inRoomStep(rm,m)){ME.p=rm.on.q;ME.moved=true;}return;}const s=snap(ME.p);if(s.d>20)return;let at=s.q;const G=graph(s),want=GPS.head-UP-90;let k=key(at),from=null;
   while(m>0){let best=null,bd=80;const n=G.get(k);if(!n)break;for(const[v,w]of n.e){if(v===from)continue;const q=G.get(v).p,d=Math.abs(turn(want,bear(at,q)));if(d<bd){bd=d;best=[v,q];}}
     if(!best)break;const l=dist(at,best[1]);if(l>m){const f=m/l;at=[at[0]+(best[1][0]-at[0])*f,at[1]+(best[1][1]-at[1])*f];m=0;}else{m-=l;at=best[1];from=k;k=best[0];}}
   if(dist(at,ME.p)>.05){ME.p=at;ME.moved=true;}}
@@ -679,7 +688,21 @@ function alongOf(q){const L=S.route.pts;let u=0,b=[1e9,0];for(let i=1;i<L.length
 function moveTo(d){S.along=Math.max(0,Math.min(S.route.len,d));ME.p=routeAt(S.along).p;let i=0;S.route.steps.forEach((x,n,a)=>{if(S.along>=(n===a.length-1?S.route.len-1.5:alongOf(x.at).at-1.5))i=n;});
   const ch=i!==S.i;if(ch){S.i=i;render();if(navigator.vibrate)navigator.vibrate(120);}else{const e=$("#left");if(e)e.textContent=leftText();const t=$("#togo");if(t)t.textContent=togo();}
   if(GPS.follow)centre();draw();if(S.view==="walk")VO.guide(ch);}
-const leftText=()=>{if(S.hold)return S.hold.start?S.hold.word:S.hold.word+" to continue";const n=S.route.steps[S.i+1];return n?mtr(Math.max(0,(S.i+1===S.route.steps.length-1?S.route.len:alongOf(n.at).at)-S.along))+(S.i+1===S.route.steps.length-1?" to go":" to the next turn"):"You have arrived";};
+const leftText=()=>{if(S.room)return"First walk to the door, "+mtr(dist(ME.p,S.room.door));if(S.hold)return S.hold.start?S.hold.word:S.hold.word+" to continue";const n=S.route.steps[S.i+1];return n?mtr(Math.max(0,(S.i+1===S.route.steps.length-1?S.route.len:alongOf(n.at).at)-S.along))+(S.i+1===S.route.steps.length-1?" to go":" to the next turn"):"You have arrived";};
+/* ---------- Moving inside a room ----------
+   Inside a room the dot follows the compass freely (around tables, for example) and cannot pass a wall.
+   It reaches the corridor only through the door. */
+const roomAt=(p,m=3)=>p&&R.find(r=>r.type!=="exit"&&boxes(r).some(b=>p[0]>b[0]+m&&p[0]<b[2]-m&&p[1]>b[1]+m&&p[1]<b[3]-m))||null;
+const mine=()=>ME.man?roomAt(ME.p):null;
+/* a starting place made from the blue dot */
+const here=()=>{const r=roomAt(ME.p);return r?{room:r,at:ME.p.slice()}:Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});};
+/* returns true when the person has walked out through the door */
+function inRoomStep(r,m){const f=facing();if(f==null)return false;const a=(f-(S.bias||0))*Math.PI/180,b=boxes(r).find(b=>within(ME.p,b))||r.box,q=[ME.p[0]+Math.cos(a)*m/SX,ME.p[1]+Math.sin(a)*m/SY],
+  was=dist(ME.p,r.door),now=dist(q,r.door),out=!within(q,b);
+  if(now<1.1||(out&&was<2.4&&now<=was+.3))return true;
+  ME.p=[Math.min(b[2]-3.2,Math.max(b[0]+3.2,q[0])),Math.min(b[3]-3.2,Math.max(b[1]+3.2,q[1]))];ME.moved=true;return false;}
+function leaveRoom(){S.room=null;S.held=0;S.hold=null;S.started=false;S.along=0;ME.p=S.route.pts[0];hideToast();if(navigator.vibrate)navigator.vibrate(120);render();if(GPS.follow)centre();draw();}
+
 /* ---------- Turning with the compass ----------
    The dot waits at a corner until the phone points along the next corridor.
    Steel in the building can shift a compass by a constant amount, so that shift (S.bias) is learned on straight parts. */
@@ -689,7 +712,9 @@ const corners=()=>S.route.corners||(S.route.corners=S.route.steps.slice(1,-1).ma
 const nextCorner=()=>corners().find(c=>c.at>=S.along-.05&&!S.turned[c.n]);
 function release(c){S.turned[c.n]=1;S.hold=null;S.held=0;if(navigator.vibrate)navigator.vibrate([60,60,60]);showLeft();}
 const showLeft=()=>{const e=$("#left");if(e)e.textContent=leftText();const t=$("#togo");if(t)t.textContent=togo();$("#banner").classList.toggle("hold",!!S.hold);};
-function walkSteps(n){let m=n*stride();if(facing()==null){moveTo(S.along+m);return;}
+function walkSteps(n){let m=n*stride();
+  if(S.room){if(inRoomStep(S.room,m))leaveRoom();else{S.held+=n;showLeft();if(S.held>=30&&S.held-n<30)toast("Already in the corridor? Press At the door.",6000);if(GPS.follow)centre();draw();}return;}
+  if(facing()==null){moveTo(S.along+m);return;}
   /* starting: wait until the phone points the way we go (or accept it after 8 steps, in case the compass is wrong) */
   if(!S.started){const d=turn(routeAt(Math.min(S.route.len,2.5)).h,facing());if(Math.abs(d)>70&&(S.held+=n)<8){S.hold={word:"Turn until the arrow follows the line",start:true};showLeft();return;}
     if(Math.abs(d)>70)S.bias=d;S.started=true;S.hold=null;S.held=0;showLeft();}
@@ -710,6 +735,16 @@ function turnedNow(){if(S.view!=="walk"||!S.hold)return;if(S.hold.start){if(Math
 function onSteps(n){const m=n*stride();if(S.view==="walk")walkSteps(n);
   else if(meShown()&&sharp()){roam(m);if(GPS.follow)centre();draw();}}
 
+/* ---------- Learning from corrections ----------
+   Indoors a phone is placed by Wi-Fi, so at the same spot it tends to make the same mistake. Each time somebody sets
+   their exact place, the difference is remembered on that phone. GPS checks saved by the survey do the same for everyone. */
+const LEARNT=()=>store.get("gmu-places")||[];
+function learn(at,id){if(!GPS.raw||!GPS.near||Date.now()-GPS.t>60000)return;const t=P2M(at),e=[GPS.raw[0]-t[0],GPS.raw[1]-t[1]];if(Math.hypot(...e)>130)return;
+  const L=LEARNT().filter(f=>Math.hypot(f.m[0]-GPS.raw[0],f.m[1]-GPS.raw[1])>4||dist(f.at,at)>4);L.push({at:at.map(v=>+v.toFixed(1)),id:id||null,m:GPS.raw.map(v=>+v.toFixed(1)),e:e.map(v=>+v.toFixed(1)),t:Date.now()});store.set("gmu-places",L.slice(-60));}
+function amend(m){const now=Date.now(),L=LEARNT().map(f=>({f,m:f.m,e:f.e,q:1/(1+(now-f.t)/6048e5)})).concat(DRAFT.gps.map(g=>{const t=P2M(g.at),e=[g.e[0]-SHIFT[0],g.e[1]-SHIFT[1]];return{f:null,m:[t[0]+e[0],t[1]+e[1]],e,q:.8,at:g.at,id:g.id};}));
+  let s=0,x=0,y=0,best=null;for(const c of L){const d=Math.hypot(c.m[0]-m[0],c.m[1]-m[1]);if(d>45)continue;const w=c.q/(d*d+9);s+=w;x+=c.e[0]*w;y+=c.e[1]*w;if(d<12&&(!best||w>best.w))best={w,at:c.f?c.f.at:c.at,id:c.f?c.f.id:c.id,mine:!!c.f};}
+  GPS.known=best;if(!s)return m;const a=Math.min(1,s*40);return[m[0]-x/s*a,m[1]-y/s*a];}
+
 /* ---------- GPS ---------- */
 const GPS={on:false,p:null,acc:0,near:false,follow:false,head:null,raw:null,wid:null,far:null,off:0};
 function startGPS(done){
@@ -721,11 +756,11 @@ function startGPS(done){
   GPS.wid=navigator.geolocation.watchPosition(g=>{if(first&&!timer)status("Finding where you are…");const c=g.coords,m=toM(c.latitude,c.longitude).map((v,i)=>v-SHIFT[i]),mid=P2M([998,1000]);GPS.far=Math.hypot(m[0]-mid[0],m[1]-mid[1]);GPS.near=GPS.far<230;
     const acc=Math.max(3,c.accuracy),now=Date.now();
     if(GPS.raw&&now-GPS.t<15000){const v=GPS.v+((now-GPS.t)/1000)*8,k=Math.max(.25,v/(v+acc*acc));GPS.raw=[GPS.raw[0]+(m[0]-GPS.raw[0])*k,GPS.raw[1]+(m[1]-GPS.raw[1])*k];GPS.v=v*(1-k);}else{GPS.raw=m;GPS.v=acc*acc;}
-    GPS.t=now;GPS.acc=acc;const p=M2P(GPS.raw),s=snap(p);GPS.p=s.d<Math.max(8,Math.min(acc,20))?s.q:p;
+    GPS.t=now;GPS.acc=acc;const p=M2P(amend(GPS.raw)),s=snap(p);GPS.p=s.d<Math.max(8,Math.min(acc,20))?s.q:p;
     if(!GPS.near){if(!ME.man)ME.p=null;}
     else if(ME.man){ME.away=acc<=8&&!inside(GPS.p,12)&&dist(ME.p,GPS.p)>60?ME.away+1:0;if(ME.away===15)toast('You may have moved. Is the blue dot still right?<br><button data-act="fixplace">Set my place</button>',9000);}
     else if(!ME.ok||(S.view!=="walk"&&acc<=15&&!inside(GPS.p,3))){ME.p=GPS.p;ME.moved=false;}
-    if(first){if(acc<=10||!GPS.near)settle();else if(!timer)timer=setTimeout(settle,6000);}
+    if(first){if(!GPS.near)settle();else if(!timer)timer=setTimeout(settle,acc<=10?3500:6000);}
     if(S.view==="walk")progress();if(S.view==="confirm")confirmText();
     if(meShown()&&GPS.follow)centre();draw();
   },e=>{if(e.code!==1&&GPS.raw)return;stopGPS();GPS.err=e.code;GPS.far=null;if(first){first=false;done&&done(false);}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});}
@@ -759,7 +794,7 @@ const finder=(ph,label)=>`<div class="find">${I.find}<input id="q" type="search"
 const shut=(a,l="Close")=>`<button class="x" data-act="${a}" aria-label="${l}">${I.x}</button>`;
 let lastView="";
 function render(){if(SVMODE){SV.render();return;}const e=$("#sheet"),bn=$("#banner"),v=S.view,w=v==="walk";let h="";document.body.classList.toggle("walking",w);bn.hidden=!w;e.classList.remove("typing","tall");
-  if(v==="confirm"){h=`<div class="head"><h1>Are you here?</h1><p class="muted" id="near">${nearText()}</p><div class="row" style="margin-top:16px"><button class="btn" data-act="yes">Yes, I am here</button><button class="btn alt" data-act="no">No</button></div></div>`;}
+  if(v==="confirm"){h=`<div class="head"><h1>Are you here?</h1><p class="muted" id="near">${nearText()}</p><div class="row" style="margin-top:14px"><button class="btn" data-act="yes">Yes, I am here</button><button class="btn alt" data-act="no">No</button></div><p class="muted" style="text-align:center;margin-top:10px">Or tap your exact spot on the map.</p></div>`;}
   else if(v==="locate"){const out=GPS.near&&GPS.p&&GPS.acc<=15&&!inside(GPS.p,4);
     h=`<div class="head"><div class="row"><h1 class="grow">Where are you now?</h1>${S.to||S.resume?shut("skiplocate"):""}</div><p class="muted">${S.note||"Tap your place on the map, or search for the room next to you."}</p>${finder("Room next to you","Search for the room next to you")}
     ${S.retry?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="retry">Turn on location</button></div>`:out?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="acceptgps">I am outside the building</button></div>`:""}</div><div class="scroll" id="list">${listHTML()}</div>`;}
@@ -771,17 +806,17 @@ function render(){if(SVMODE){SV.render();return;}const e=$("#sheet"),bn=$("#bann
     ${S.all?`<div class="scroll"><ol class="steps">${r.steps.map(s=>`<li>${IC[s.ic]}<span><b>${esc(s.head)}</b><span class="muted">${s.sub}</span></span></li>`).join("")}</ol></div>`:""}`;}
   else if(w){const r=S.route,s=r.steps[S.i],last=S.i===r.steps.length-1;
     bn.innerHTML=`${IC[s.ic]}<span><b>${esc(s.head)}</b><span id="left">${leftText()}</span></span>`;bn.classList.toggle("hold",!!S.hold);
-    h=`<div class="head" style="padding:14px 16px 8px"><div class="row"><div class="grow"><b style="font-size:20px" id="togo">${togo()}</b><p class="muted" style="margin:0">to ${esc(short(S.to))}</p></div><button class="btn sm alt" style="flex:none;width:76px" data-act="prev" ${S.i?"":"disabled"}>Back</button><button class="btn sm" style="flex:none;width:92px" data-act="${last?"home":"next"}">${last?"Finish":"Next"}</button>${shut("endwalk","Stop directions")}</div><button class="link" style="width:100%" data-act="fixspot">Blue dot in the wrong place?</button></div>`;}
+    h=`<div class="head" style="padding:14px 16px 8px"><div class="row"><div class="grow"><b style="font-size:20px" id="togo">${togo()}</b><p class="muted" style="margin:0">to ${esc(short(S.to))}</p></div>${S.room?"":`<button class="btn sm alt" style="flex:none;width:76px" data-act="prev" ${S.i?"":"disabled"}>Back</button>`}<button class="btn sm" style="flex:none;width:${S.room?112:92}px" data-act="${last?"home":"next"}">${S.room?"At the door":last?"Finish":"Next"}</button>${shut("endwalk","Stop directions")}</div><button class="link" style="width:100%" data-act="fixspot">Blue dot in the wrong place?</button></div>`;}
   e.innerHTML=h;if(lastView!==v){e.classList.remove("enter");void e.offsetWidth;e.classList.add("enter");lastView=v;}draw();}
 /* the place GPS suggests, in words */
-const nearRoom=()=>{const g=guess();return R.filter(r=>r.type!=="toilet"&&!SKIPMARK.test(r.id)).sort((a,b)=>dist(a.door,g)-dist(b.door,g))[0];};
-const nearText=()=>{const r=nearRoom(),out=!inside(GPS.p,4)&&GPS.acc<=20;return`GPS shows you ${out?"outside the building, ":""}near <b style="color:var(--ink)">${esc(r.type==="exit"&&r.id!=="main-entrance"?r.name.replace("Exit – ","the exit, "):r.name)}</b>.${GPS.acc>20?" It can be wrong by about "+Math.round(GPS.acc)+" m indoors.":""}`;};
+const nearRoom=()=>{if(GPS.known&&byId[GPS.known.id])return byId[GPS.known.id];const g=guess();return R.filter(r=>r.type!=="toilet"&&!SKIPMARK.test(r.id)).sort((a,b)=>dist(a.door,g)-dist(b.door,g))[0];};
+const nearText=()=>{const r=nearRoom(),out=!inside(GPS.p,4)&&GPS.acc<=20&&!GPS.known;if(GPS.known)return`${GPS.known.mine?"Last time you were at":"You seem to be at"} <b style="color:var(--ink)">${esc(r.name)}</b>. Are you there now?`;return`GPS shows you ${out?"outside the building, ":""}near <b style="color:var(--ink)">${esc(r.type==="exit"&&r.id!=="main-entrance"?r.name.replace("Exit – ","the exit, "):r.name)}</b>.${out?"":" Indoors it can be wrong by about "+Math.max(25,Math.round(GPS.acc))+" m."}`;};
 function confirmText(){const e=$("#near");if(e)e.innerHTML=nearText();const q=guess(),c=cam(V).to(q),f=free();if(c[0]<f.l+30||c[0]>f.r-30||c[1]<f.t+30||c[1]>f.b-30)lookAt(q);}
 const lookAt=q=>fitTo([[q[0]-120,q[1]-110],[q[0]+120,q[1]+110]],1.8,4);
 function confirmPlace(){S.view="confirm";S.q="";S.note="";S.route=null;GPS.follow=false;hideToast();render();lookAt(guess());}
 const togo=()=>{const m=S.route.len-S.along;return m<1.5?"Arrived":mtr(m);};
 function calc(){const r=S.from&&S.to&&S.from.room!==S.to?route(S.from,S.to):null;S.q="";S.note="";if(!r){S.route=null;S.from=null;return ask("Choose a different starting place.");}S.route=r;S.view="route";S.all=false;render();fitTo(r.pts,1.8,44);}
-function setTo(r){S.to=r;if(ME.p&&sharp()&&(ME.moved||!S.from||S.from.gps))S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});S.from?calc():ask();}
+function setTo(r){S.to=r;if(ME.p&&sharp()&&(ME.moved||!S.from||S.from.gps))S.from=here();S.from?calc():ask();}
 /* ask where the visitor is standing */
 function ask(note=""){S.view="locate";S.q="";S.note=note;S.route=null;GPS.follow=false;hideToast();render();const q=ME.man?ME.p:GPS.near&&guess();if(q)fitTo([[q[0]-190,q[1]-170],[q[0]+190,q[1]+170]],1.6,4);else fitAll();}
 const weak=()=>ask();
@@ -796,26 +831,26 @@ function located(ok){splash(false);if(ME.man)return;S.retry=false;
 const splash=on=>$("#splash").classList.toggle("gone",!on);
 const status=t=>{$("#status").textContent=t;};
 const ACT={
-  home(){Object.assign(S,{resume:false,view:"home",route:null,to:null,place:null,q:"",note:""});if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}if(ME.p&&sharp())S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});if(!S.from)return ask();render();fitAll();},
+  home(){Object.assign(S,{resume:false,room:null,view:"home",route:null,to:null,place:null,q:"",note:""});if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}if(ME.p&&sharp())S.from=here();if(!S.from)return ask();render();fitAll();},
   goto(){setTo(S.place);}, iamhere(){S.to=null;setFrom({room:S.place});},
   pickfrom(){ask();}, listen(){listen();}, acceptgps(){setFrom({pt:GPS.p,gps:true});},
-  yes(){const g=guess();if(!inside(GPS.p,4)&&GPS.acc<=20)setFrom({pt:GPS.p,gps:true});else setFrom({pt:snap(g).q});},
+  yes(){const g=guess(),k=GPS.known;if(k){learn(k.at,k.id);setFrom(byId[k.id]?{room:byId[k.id],at:k.at}:{pt:k.at});}else if(!inside(GPS.p,4)&&GPS.acc<=20)setFrom({pt:GPS.p,gps:true});else setFrom({pt:snap(g).q});},
   no(){ask();},
   retry(){splash(true);status("Allow location when your phone asks");startGPS(located);},
   steps(){S.all=!S.all;render();},
-  walk(){compass();motion(onSteps);if(ME.p&&ME.moved&&S.view==="route"){S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});S.route=route(S.from,S.to)||S.route;}
-    const man=!(S.from.gps&&GPS.near);S.view="walk";S.i=0;S.along=0;S.wrong=0;S.turned={};S.hold=null;S.held=0;S.early=0;S.bias=0;S.started=false;VO.said={};setMe(S.route.pts[0],man,!man);GPS.follow=true;V.k=Math.max(V.k,1.5);render();moveTo(0);
+  walk(){compass();motion(onSteps);if(ME.p&&ME.moved&&S.view==="route"){S.from=here();S.route=route(S.from,S.to)||S.route;}
+    const man=!(S.from.gps&&GPS.near);S.view="walk";S.i=0;S.along=0;S.wrong=0;S.turned={};S.hold=null;S.held=0;S.early=0;S.bias=0;S.started=false;VO.said={};S.room=roomAt(ME.p)===S.from.room&&S.from.room||null;if(!S.room)setMe(S.route.pts[0],man,!man);else{ME.man=true;ME.ok=false;}GPS.follow=true;V.k=Math.max(V.k,1.5);render();if(S.room){centre();VO.guide(true);}else moveTo(0);
     if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.lock=l).catch(()=>{});
     setTimeout(()=>{if(!MO.seen&&S.view==="walk")toast("This phone is not sharing its motion sensor, so the dot cannot follow your steps. Press Next at each turn.",9000);},3000);},
   fixplace(){S.resume=S.view==="walk";ask();}, fixspot(){S.resume=true;ask();},
   skiplocate(){S.q="";S.note="";if(S.resume){S.resume=false;S.view="walk";S.route=S.route||route(S.from,S.to);GPS.follow=true;render();centre();}else if(S.from)calc();else ACT.home();},
-  next(){GPS.follow=true;S.started=true;if(S.hold&&!S.hold.start){const c=S.hold;release(c);moveTo(S.along+.6);return;}S.hold=null;S.held=0;const n=S.i+1;moveTo(n===S.route.steps.length-1?S.route.len:alongOf(S.route.steps[n].at).at);}, prev(){GPS.follow=true;S.hold=null;S.held=0;const n=S.i-1;for(const q in S.turned)if(+q>=n)delete S.turned[q];moveTo(n?alongOf(S.route.steps[n].at).at:0);},
-  endwalk(){try{speechSynthesis.cancel();}catch(e){}GPS.follow=false;if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}S.from=Object.assign({pt:ME.p},ME.man?{me:true}:{gps:true});calc();},
+  next(){GPS.follow=true;if(S.room){leaveRoom();return;}S.started=true;if(S.hold&&!S.hold.start){const c=S.hold;release(c);moveTo(S.along+.6);return;}S.hold=null;S.held=0;const n=S.i+1;moveTo(n===S.route.steps.length-1?S.route.len:alongOf(S.route.steps[n].at).at);}, prev(){GPS.follow=true;S.hold=null;S.held=0;const n=S.i-1;for(const q in S.turned)if(+q>=n)delete S.turned[q];moveTo(n?alongOf(S.route.steps[n].at).at:0);},
+  endwalk(){try{speechSynthesis.cancel();}catch(e){}GPS.follow=false;S.room=null;if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}S.from=here();calc();},
   async share(){const u=new URL(location.href.split(/[?#]/)[0]);u.searchParams.set("to",S.to.id);if(S.from&&S.from.room)u.searchParams.set("from",S.from.room.id);const d={title:"GMU Navigator",text:"Directions to "+S.to.name,url:u.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u.href);toast("Link copied.",3000);}}catch(e){if(e.name!=="AbortError")toast("Copy this link: "+esc(u.href));}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.act)ACT[b.dataset.act]();
-  else if(b.dataset.pick){const r=byId[b.dataset.pick];S.view==="locate"?setFrom({room:r}):setTo(r);}});
+  else if(b.dataset.pick){const r=byId[b.dataset.pick];if(S.view==="locate"){const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(r);}});
 $("#sheet").addEventListener("input",e=>{if(e.target.id!=="q")return;S.q=e.target.value;$("#list").innerHTML=listHTML();});
 $("#sheet").addEventListener("focusin",e=>{if(e.target.id==="q"&&!wide())$("#sheet").classList.add("typing");});
 $("#sheet").addEventListener("focusout",e=>{if(e.target.id==="q")setTimeout(()=>{if(document.activeElement!==$("#q")&&!S.q.trim())$("#sheet").classList.remove("typing");},150);});
@@ -864,10 +899,10 @@ const SV={view:"start",pos:null,dir:null,trail:[],m:0,steps:0,since:0,pick:null,
   list(){const n=SV.q.trim(),L=n?find(n):R.filter(r=>r.type==="hall"||r.type==="exit");return`<ul>${L.map(r=>`<li><button class="item" data-svpick="${r.id}">${badge(r)}<span><b>${esc(r.name)}</b><span class="muted">Zone ${r.zone}</span></span></button></li>`).join("")}</ul>${n&&SV.pick==="mark"?`<p class="note" style="padding-top:12px"><button class="btn alt sm" style="width:100%" data-sv="new">Add “${esc(n)}” as a new room</button></p>`:""}`;},
   render(){const e=$("#sheet"),v=SV.view,x=(a,l)=>`<button class="x" data-sv="${a}" aria-label="${l}">${I.x}</button>`,b=(a,t,c="alt",d="")=>`<button class="btn sm ${c}" data-sv="${a}" ${d}>${t}</button>`;let h="";e.classList.toggle("tall",v==="pick");
     if(v==="start"){const n=SV.count(),g=DRAFT.gps.length;h=`<div class="scroll"><div class="head"><h1>Walking survey</h1><p class="muted">Start at a door that is correct on the map, walk at a normal pace, and mark each room as you reach it. Changes stay on this phone until you publish them.</p>
-      <div class="grid">${b("begin","Start a walk","")}${b("undo","Undo last change","alt",SV.hist.length?"":"disabled")}</div>
+      <div class="grid">${b("begin","Start a walk","")}${b("teach",SV.fixes?"Checking GPS…":"Teach GPS here","alt",SV.fixes?"disabled":"")}${b("undo","Undo last change","alt",SV.hist.length?"":"disabled")}</div>
       <p class="muted" style="margin-top:14px"><b>${n}</b> map change${n===1?"":"s"}, <b>${g}</b> GPS check${g===1?"":"s"}. Step length ${SV.stride.toFixed(2)} m.${g>=3?` ${SV.gpsText()}`:""}</p>
       <div class="grid">${b("file","Save new index.html","alt",n||g?"":"disabled")}${b("copy","Copy survey data","alt",n||g?"":"disabled")}${g>=3?b("shift",Math.hypot(...DRAFT.shift)?"Remove GPS correction":"Correct GPS"):""}${n||g?b("clear",SV.sure?"Press again to erase":"Erase survey"):""}</div></div></div>`;}
-    else if(v==="pick")h=`<div class="head"><div class="row"><h2 class="grow">${{start:"Which door are you at?",known:"Which known place are you at?",mark:"Which room is here?"}[SV.pick]}</h2>${x("back","Close")}</div><input class="field" id="svq" type="search" autocomplete="off" aria-label="Search for a room" placeholder="${SV.pick==="mark"?"Room name, or type a new one":"Room number or name"}" value="${esc(SV.q)}"></div><div class="scroll" id="svlist">${SV.list()}</div>`;
+    else if(v==="pick")h=`<div class="head"><div class="row"><h2 class="grow">${{teach:"Which room are you in?",start:"Which door are you at?",known:"Which known place are you at?",mark:"Which room is here?"}[SV.pick]}</h2>${x("back","Close")}</div><input class="field" id="svq" type="search" autocomplete="off" aria-label="Search for a room" placeholder="${SV.pick==="mark"?"Room name, or type a new one":"Room number or name"}" value="${esc(SV.q)}"></div><div class="scroll" id="svlist">${SV.list()}</div>`;
     else if(v==="dir")h=`<div class="head"><div class="row"><h2 class="grow">Which way will you walk?</h2>${x("stop","Close")}</div><p class="muted">Stand in the corridor outside ${esc(SV.from)}. Tap the map in the direction you will walk.</p></div>`;
     else if(v==="walk")h=`<div class="head"><div class="row"><div class="grow"><p class="big" id="svm">${SV.m.toFixed(0)} m</p><p class="muted" id="svs" style="margin:0">${SV.steps} steps</p></div>${b("mark","Mark a room","","style=\"flex:none;padding:3px 20px 0\"")}</div>
       <div class="grid">${b("left","I turned left")}${b("right","I turned right")}${b("minus","Move back 1 m")}${b("plus","Move on 1 m")}${b("known","At a known place")}${b("gps",SV.fixes?"Checking GPS…":"Check GPS here","alt",SV.fixes?"disabled":"")}</div>
@@ -882,7 +917,7 @@ const SV={view:"start",pos:null,dir:null,trail:[],m:0,steps:0,since:0,pick:null,
   gpsText(){const s=SV.gpsShift(),d=Math.hypot(...s),av=DRAFT.gps.reduce((n,g)=>n+Math.hypot(...g.e),0)/DRAFT.gps.length;return`GPS was ${av.toFixed(0)} m off on average, of which ${d.toFixed(0)} m is a constant offset${Math.hypot(...DRAFT.shift)?", now corrected":" that can be corrected"}.`;},
   checkGPS(){if(!("geolocation" in navigator)){toast("This phone cannot give a GPS position here.");return;}const at=SV.pos.slice(),F=[];SV.fixes=F;SV.render();toast("Stand still for 12 seconds…",13000);
     const w=navigator.geolocation.watchPosition(g=>F.push([toM(g.coords.latitude,g.coords.longitude),Math.max(3,g.coords.accuracy)]),()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
-    setTimeout(()=>{navigator.geolocation.clearWatch(w);SV.fixes=null;if(!F.length)toast("No GPS signal here. Try again closer to a window or outside.");else{let sw=0,e=0,n=0;for(const[m,a]of F){const q=1/(a*a);sw+=q;e+=m[0]*q;n+=m[1]*q;}const t=P2M(at),d=[e/sw-t[0],n/sw-t[1]],acc=Math.min(...F.map(f=>f[1]));if(Math.hypot(...d)>150)toast("GPS puts you more than 150 m away, so this check was not saved.");else{SV.change(()=>DRAFT.gps.push({at:at.map(Math.round),e:d.map(v=>+v.toFixed(1)),acc:Math.round(acc)}));toast(`GPS is ${Math.hypot(...d).toFixed(0)} m off here. ${DRAFT.gps.length<3?"Check at least 3 places, spread around the building.":"Saved."}`);}}SV.render();},12000);},
+    setTimeout(()=>{navigator.geolocation.clearWatch(w);SV.fixes=null;if(!F.length)toast("No GPS signal here. Try again closer to a window or outside.");else{let sw=0,e=0,n=0;for(const[m,a]of F){const q=1/(a*a);sw+=q;e+=m[0]*q;n+=m[1]*q;}const t=P2M(at),d=[e/sw-t[0],n/sw-t[1]],acc=Math.min(...F.map(f=>f[1]));if(Math.hypot(...d)>150)toast("GPS puts you more than 150 m away, so this check was not saved.");else{SV.change(()=>DRAFT.gps.push({at:at.map(Math.round),id:SV.teach||undefined,e:d.map(v=>+v.toFixed(1)),acc:Math.round(acc)}));toast(`GPS is ${Math.hypot(...d).toFixed(0)} m off here. ${DRAFT.gps.length<3?"Check at least 3 places, spread around the building.":"Saved."}`);}}SV.teach=null;SV.render();},12000);},
   async sensors(){compass();motion(n=>{for(let i=0;i<n;i++)SV.step();});
     try{if(navigator.wakeLock)SV.lock=await navigator.wakeLock.request("screen");}catch(e){}
     setTimeout(()=>{if(!MO.seen)toast("This phone is not sharing its motion sensor. Use the “Move on 1 m” button instead.",9000);},2500);},
@@ -891,7 +926,8 @@ const SV={view:"start",pos:null,dir:null,trail:[],m:0,steps:0,since:0,pick:null,
 };
 const SVA={
   begin(){SV.pick="start";SV.q="";SV.view="pick";SV.render();SV.sensors();},
-  back(){SV.view=SV.pick==="start"?"start":"walk";SV.render();}, walkback(){SV.naming=false;SV.view="walk";SV.render();},
+  teach(){SV.pick="teach";SV.q="";SV.view="pick";SV.render();},
+  back(){SV.view=SV.pick==="start"||SV.pick==="teach"?"start":"walk";SV.render();}, walkback(){SV.naming=false;SV.view="walk";SV.render();},
   stop(){Object.assign(SV,{view:"start",pos:null,dir:null,trail:[],m:0,steps:0});if(SV.lock)SV.lock.release().catch(()=>{});SV.render();fitAll();},
   undo(){DRAFT=JSON.parse(SV.hist.pop());SV.save();SV.render();toast("Last change undone.",2500);},
   left(){SV.turn(-1);SV.base=GPS.head;},right(){SV.turn(1);SV.base=GPS.head;},minus(){SV.move(-1);},plus(){SV.move(1);},
@@ -912,7 +948,8 @@ if(SVMODE){document.addEventListener("click",e=>{const b=e.target.closest("butto
     if(d.sv)SVA[d.sv]();
     else if(d.svset){const[k,v]=d.svset.split(":");SV[k]=v;SV.render();}
     else if(d.svpick){const r=byId[d.svpick];
-      if(SV.pick==="mark"){SV.room=r;SV.mode="door";SV.naming=false;SV.view="mark";SV.render();}
+      if(SV.pick==="teach"){const c=r.box?big(r):null;SV.pos=c?[(c[0]+c[2])/2,(c[1]+c[3])/2]:r.door.slice();SV.dir=null;SV.trail=[];SV.teach=r.id;SV.view="start";SV.checkGPS();SV.centre();}
+      else if(SV.pick==="mark"){SV.room=r;SV.mode="door";SV.naming=false;SV.view="mark";SV.render();}
       else if(SV.pick==="start"){SV.pos=r.on.q.slice();SV.from=r.name;SV.dir=null;SV.trail=[];SV.view="dir";SV.render();SV.centre();}
       else{const q=r.on.q.slice(),st=SV.trail[SV.trail.length-2],real=dist(st,q);let t="Position corrected.";if(SV.since>15&&real>10&&SV.steps){const n=SV.stride*real/SV.since;if(n>.4&&n<1.1){SV.stride=n;store.set("gmu-stride",n);t="Position corrected. Step length is now "+n.toFixed(2)+" m.";}}SV.pos=q;SV.trail[SV.trail.length-1]=q;SV.trail.push(q);SV.since=0;SV.view="walk";SV.render();SV.centre();toast(t,4000);}}});
   $("#sheet").addEventListener("input",e=>{if(e.target.id==="svq"){SV.q=e.target.value;$("#svlist").innerHTML=SV.list();}});}
