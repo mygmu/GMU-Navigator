@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GMU Campus Navigator</title>
+<meta name="description" content="Find lecture halls, labs, colleges and offices at Gulf Medical University, Ajman.">
+<meta name="theme-color" content="#8E1B2D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238E1B2D'/%3E%3Cpath d='M16 6l7 19-7-4-7 4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* ======================================================================
+   CAMPUS DATA  -  this is the only part you normally need to edit.
+
+   To rename a room, change its "name" (and "short", the label on the map).
+   "also" holds extra words students may type in the search box.
+   Do not change "id" once QR codes or links use it.
+
+   Positions use the grid of the Fire Evacuation Plan (x to the right,
+   y down, main entrance at the bottom).
+   box  = [left, top, right, bottom]      door = [x, y]
+   Lines marked CHECK had a label that was hard to read on the photo.
+   ====================================================================== */
+const CAMPUS = {
+  /* Real-world position of the four corner towers: plan point -> latitude, longitude */
+  gps: [
+    { plan:[474,1450],  lat:25.417474, lon:55.502138 },
+    { plan:[1517,1440], lat:25.417925, lon:55.501092 },
+    { plan:[474,451],   lat:25.416535, lon:55.501650 },
+    { plan:[1516,450],  lat:25.416994, lon:55.500610 }
+  ],
+  mainEntrance: "main-entrance",
+
+  rooms: [
+  /* ---------- Lecture halls ---------- */
+  {id:"lh1", name:"Lecture Hall 1", short:"LH 1", type:"hall", zone:1, box:[154,918,281,1050], door:[279,930], also:"auditorium"},
+  {id:"lh2", name:"Lecture Hall 2", short:"LH 2", type:"hall", zone:1, box:[324,746,448,878], door:[335,878], also:"auditorium"},
+  {id:"lh3", name:"Lecture Hall 3", short:"LH 3", type:"hall", zone:2, box:[1540,742,1664,874], door:[1655,874], also:"auditorium"},
+  {id:"lh4", name:"Lecture Hall 4", short:"LH 4", type:"hall", zone:2, box:[1686,890,1822,1010], door:[1686,902], also:"auditorium"},
+  {id:"lh5", name:"Lecture Hall 5 (Physical Therapy)", short:"LH 5", type:"hall", zone:3, box:[1057,504,1117,587], door:[1100,587], also:"physiotherapy"},
+  {id:"lh6", name:"Lecture Hall 6 (Physiotherapy)", short:"LH 6", type:"hall", zone:3, box:[1177,621,1251,703], door:[1234,621], also:"physical therapy"},
+  {id:"lh7", name:"Lecture Hall 7", short:"LH 7", type:"hall", zone:2, box:[1376,1250,1463,1304], door:[1376,1261]},
+  {id:"lh8", name:"Lecture Hall 8", short:"LH 8", type:"hall", was:"Lecture Hall 9", zone:2, box:[1114,1307,1172,1391], door:[1162,1307]},
+  {id:"lh9", name:"Lecture Hall 9", short:"LH 9", type:"hall", was:"Lecture Hall 10", zone:1, box:[826,1311,883,1396], door:[835,1311]},
+  {id:"lh10", name:"Lecture Hall 10", short:"LH 10", type:"hall", was:"Lecture Hall 11", zone:1, box:[753,1194,810,1278], door:[800,1278]},
+  {id:"lh11", name:"Lecture Hall 11", short:"LH 11", type:"hall", was:"Lecture Hall 12", zone:1, box:[655,1187,752,1278], door:[728,1278]},
+  {id:"lh12", name:"Lecture Hall 12", short:"LH 12", type:"hall", was:"Lecture Hall 13", zone:1, box:[655,1072,742,1135], door:[655,1130]},
+  {id:"lh13", name:"Lecture Hall 13", short:"LH 13", type:"hall", was:"Lecture Hall 14", zone:1, box:[655,1006,742,1071], door:[655,1029]},
+  {id:"lh14", name:"Lecture Hall 14", short:"LH 14", type:"hall", was:"Lecture Hall 15", zone:3, box:[655,811,739,892], door:[655,851]},
+  {id:"lh15", name:"Lecture Hall 15", short:"LH 15", type:"hall", was:"Lecture Hall 16", zone:3, box:[530,830,619,870], door:[619,866]},
+  {id:"lh16", name:"Lecture Hall 16", short:"LH 16", type:"hall", was:"Lecture Hall 17", zone:3, box:[623,504,678,587], door:[667,587]},
+  {id:"ai-lab", name:"AI Lab", type:"hall", was:"Lecture Hall 18", zone:3, box:[1029,866,1085,983], door:[1029,896], also:"artificial intelligence"},
+  {id:"lh17", name:"Lecture Hall 17", short:"LH 17", type:"hall", was:"Lecture Hall 19", zone:3, box:[905,893,961,985], door:[961,896]},
+  {id:"lh18", name:"Lecture Hall 18", short:"LH 18", type:"hall", was:"Lecture Hall 20", zone:3, box:[905,785,978,860], door:[978,856]},
+  {id:"lh19", name:"Lecture Hall 19", short:"LH 19", type:"hall", was:"Lecture Hall 21", zone:3, box:[940,622,988,694], door:[988,690]},
+  {id:"lh20", name:"Lecture Hall 20", short:"LH 20", type:"hall", was:"Lecture Hall 22", zone:3, box:[1007,577,1055,621], door:[1007,584]},
+  {id:"lh21", name:"Lecture Hall 21", short:"LH 21", type:"hall", was:"Lecture Hall 23", zone:3, box:[940,504,988,575], door:[988,572]},
+  {id:"lh22", name:"Lecture Hall 22", short:"LH 22", type:"hall", was:"Lecture Hall 24", zone:3, box:[1007,504,1055,575], door:[1007,572]},
+  {id:"lh25", name:"Lecture Hall 25", short:"LH 25", type:"hall", zone:3, box:[745,373,814,476], door:[814,380]},
+  {id:"lh26", name:"Lecture Hall 26", short:"LH 26", type:"hall", zone:3, box:[814,394,882,476], door:[849,394]},
+  {id:"lh27", name:"Lecture Hall 27", short:"LH 27", type:"hall", zone:3, box:[882,394,951,476], door:[917,394]},
+  {id:"lh28", name:"Lecture Hall 28", short:"LH 28", type:"hall", zone:3, box:[1063,390,1136,476], door:[1100,390]},
+  {id:"lh29", name:"Lecture Hall 29", short:"LH 29", type:"hall", zone:3, box:[1136,390,1209,476], door:[1173,390]},
+  {id:"lh30", name:"Lecture Hall 30", short:"LH 30", type:"hall", zone:3, box:[1209,390,1297,476], door:[1253,390]},
+  {id:"lh31", name:"Lecture Hall 31", short:"LH 31", type:"hall", zone:3, box:[1297,390,1385,476], door:[1341,390]},
+  /* New back block: not on the evacuation plan, so positions are estimated until surveyed. CHECK */
+  {id:"lh32", name:"Lecture Hall 32", short:"LH 32", type:"hall", zone:3, block:1, box:[882,262,966,344], door:[924,344]},
+  {id:"lh33", name:"Lecture Hall 33", short:"LH 33", type:"hall", zone:3, block:1, box:[966,262,1050,344], door:[1008,344]},
+  {id:"lh34", name:"Lecture Hall 34", short:"LH 34", type:"hall", zone:3, block:1, box:[1050,262,1134,344], door:[1092,344]},
+  {id:"lh35", name:"Lecture Hall 35", short:"LH 35", type:"hall", zone:3, block:1, box:[1134,262,1218,344], door:[1176,344]},
+  {id:"lh36", name:"Lecture Hall 36", short:"LH 36", type:"hall", zone:3, block:1, box:[1432,262,1516,344], door:[1474,344]},
+  {id:"lh37", name:"Lecture Hall 37", short:"LH 37", type:"hall", zone:3, block:1, box:[1516,262,1600,344], door:[1558,344]},
+  {id:"pbl1", name:"PBL 1 Discussion Room", short:"PBL 1", type:"hall", zone:3, box:[905,747,976,784], door:[976,774]},
+  {id:"pbl2", name:"PBL 2 Discussion Room", short:"PBL 2", type:"hall", zone:3, box:[905,697,976,746], door:[976,742]},
+  {id:"pbl3", name:"PBL 3 Discussion Room", short:"PBL 3", type:"hall", zone:3, box:[1017,747,1085,778], door:[1017,774]},
+  {id:"pbl4", name:"PBL 4 Discussion Room", short:"PBL 4", type:"hall", zone:3, box:[1017,697,1085,746], door:[1017,742]},
+  {id:"pbl5", name:"PBL 5 Discussion Room", short:"PBL 5", type:"hall", zone:3, box:[1007,659,1055,694], door:[1007,689]},
+  {id:"pbl6", name:"PBL 6 Discussion Room", short:"PBL 6", type:"hall", zone:3, box:[1007,622,1055,657], door:[1007,652]},
+  {id:"pbl7", name:"PBL 7 Discussion Room", short:"PBL 7", type:"hall", zone:3, box:[952,396,988,435], door:[988,415]}, /* CHECK position */
+  {id:"pbl8", name:"PBL 8 Discussion Room", short:"PBL 8", type:"hall", zone:3, box:[952,436,988,476], door:[988,456]}, /* CHECK position */
+
+  /* ---------- Laboratories ---------- */
+  {id:"gross-anatomy", name:"Gross Anatomy Dissection Lab", short:"Gross Anatomy Lab", type:"lab", zone:1, box:[530,1081,618,1310], door:[618,1216]},
+  {id:"micro-anatomy", name:"Micro Anatomy Lab", type:"lab", zone:1, box:[646,1311,825,1396], door:[798,1311], also:"histology"},
+  {id:"studio", name:"Audio & Visual Studio", short:"AV Studio", type:"lab", zone:1, box:[655,1136,742,1186], door:[655,1161], also:"recording video"},
+  {id:"physiology", name:"Physiology Human Lab", type:"lab", zone:2, box:[1220,1307,1376,1391], door:[1333,1307]},
+  {id:"biochemistry", name:"Biochemistry Lab", type:"lab", zone:2, box:[1255,1080,1341,1154], door:[1341,1134]},
+  {id:"analytical", name:"General & Analytical Laboratory", short:"Analytical Lab", type:"lab", zone:2, box:[1255,1003,1341,1080], door:[1341,1028], also:"chemistry"}, /* CHECK: partly hidden behind "ZONE 2" */
+  {id:"practice-lab-2", name:"Practice Lab 2", type:"lab", zone:2, box:[1376,966,1462,1046], door:[1376,976], also:"osce pharmacy practice"}, /* CHECK: first word hidden */
+  {id:"cop-lab", name:"COP Lab", type:"lab", zone:2, box:[1376,1048,1462,1145], door:[1376,1092], also:"pharmacy college"}, /* CHECK */
+  {id:"dental-phantom", name:"Dental Phantom Lab", type:"lab", zone:3, box:[752,621,938,703], door:[805,621], also:"dentistry simulation"},
+  {id:"dental-digital", name:"Dental Digital Lab", type:"lab", zone:3, box:[940,577,988,620], door:[938,602], also:"dentistry"},
+  {id:"metal-acrylic", name:"Metal & Acrylic Lab", type:"lab", zone:3, box:[883,504,938,587], door:[891,587], also:"dental dentistry"},
+  {id:"porcelain", name:"Porcelain Lab", type:"lab", zone:3, box:[851,613,883,640], door:[876,613], also:"dental dentistry"},
+  {id:"wax-lab", name:"Dental Wax Lab", short:"Wax Lab", type:"lab", zone:3, box:[698,504,769,587], door:[750,587], also:"dentistry"}, /* CHECK */
+  {id:"dental-lab", name:"Dental Lab (beside the Wax Lab)", short:"Dental Lab", type:"lab", zone:3, box:[770,504,882,587], door:[819,587], also:"dentistry"}, /* CHECK: name not readable */
+  {id:"histopathology", name:"Histopathology Lab", type:"lab", zone:3, box:[530,621,619,697], door:[619,632]},
+  {id:"hematology", name:"Hematology & Blood Banking Lab", short:"Hematology Lab", type:"lab", zone:3, box:[530,697,619,828], door:[619,815], also:"haematology"},
+  {id:"physio-lab-1", name:"Physiotherapy Lab 1", type:"lab", zone:3, box:[1118,504,1270,587], door:[1151,587], also:"physical therapy"},
+  {id:"physio-lab-2", name:"Physiotherapy Lab 2", type:"lab", zone:3, box:[1057,621,1176,703], door:[1167,621], also:"physical therapy"},
+  {id:"microbiology", name:"Microbiology Lab", type:"lab", zone:3, box:[1376,684,1462,872], door:[1376,842]},
+  {id:"medicinal-chem", name:"Medicinal & Phytochemistry Lab", short:"Medicinal Chemistry Lab", type:"lab", zone:3, box:[1254,706,1341,836], door:[1341,826], also:"pharmacy chemistry"},
+  {id:"drug-dev", name:"Drug Development & Innovation Lab", short:"Drug Development Lab", type:"lab", zone:3, box:[1376,600,1462,656], door:[1376,638], also:"pharmacy"},
+  {id:"sterile", name:"Sterile Compounding Lab", type:"lab", zone:3, box:[1253,620,1341,704], door:[1341,652], also:"pharmacy"}, /* CHECK */
+
+  /* ---------- Colleges, departments and offices ---------- */
+  {id:"com-dean", name:"College of Medicine – Dean's Office", short:"COM Dean's Office", type:"office", zone:1, box:[512,1416,560,1532], more:[[437,1486,512,1532]], door:[480,1486], also:"com meeting room"},
+  {id:"com-assoc-dean", name:"College of Medicine – Associate Dean (Academics)", short:"Assoc. Dean", type:"office", zone:1, box:[485,1369,510,1414], door:[487,1398], also:"com"}, /* CHECK: "Asso." or "Asst." */
+  {id:"com-faculty", name:"College of Medicine – Faculty Offices", short:"Medicine Faculty", type:"office", zone:1, box:[388,1416,438,1485], more:[[388,1369,485,1400]], door:[438,1447], also:"com"},
+  {id:"com-phase", name:"College of Medicine – Phase I & II Office", short:"Phase I & II", type:"office", zone:1, box:[455,1432,493,1468], door:[455,1453], also:"com"},
+  {id:"cod", name:"College of Dentistry – Dean & Administration", short:"Dentistry Office", type:"office", zone:3, box:[655,621,751,738], door:[716,621], also:"cod dental college"},
+  {id:"cod-faculty", name:"College of Dentistry – Faculty Offices", short:"Dentistry Faculty", type:"office", zone:3, box:[655,740,739,810], door:[655,773], also:"cod dental"},
+  {id:"cod-records", name:"College of Dentistry – Record Room", short:"Dentistry Records", type:"office", zone:3, box:[575,588,618,620], door:[618,610], also:"cod dental"},
+  {id:"cop", name:"College of Pharmacy – Dean & Administration", short:"Pharmacy Office", type:"office", zone:2, box:[1376,1147,1462,1248], door:[1376,1211], also:"cop"},
+  {id:"cop-faculty", name:"College of Pharmacy – Faculty Rooms", short:"Pharmacy Faculty", type:"office", zone:2, box:[1246,1184,1341,1236], door:[1341,1208], also:"cop"},
+  {id:"cop-admin-2", name:"College of Pharmacy – Administrative Office (Zone 3)", short:"Pharmacy Admin", type:"office", zone:3, box:[1280,837,1341,889], door:[1341,852], also:"cop"},
+  {id:"cohs", name:"College of Health Sciences", short:"Health Sciences", type:"office", zone:3, box:[1271,504,1403,560], more:[[1271,560,1372,587]], door:[1386,560], also:"cohs dean physiotherapy"},
+  {id:"cohs-faculty", name:"College of Health Sciences – Faculty Offices", short:"Health Sciences Faculty", type:"office", zone:3, box:[1376,874,1462,927], door:[1376,899], also:"cohs"},
+  {id:"con", name:"College of Nursing – Dean's Office", short:"Nursing Dean", type:"office", zone:2, box:[1433,1406,1481,1520], door:[1481,1447], also:"con"},
+  {id:"con-faculty", name:"College of Nursing – Faculty Offices", short:"Nursing Faculty", type:"office", zone:2, box:[1555,1405,1601,1474], more:[[1500,1423,1536,1458],[1481,1358,1601,1405],[1481,1474,1553,1520]], door:[1523,1405], also:"con"},
+  {id:"faculty-se", name:"Faculty Offices – near Veterinary Dean's Office", short:"Faculty Offices", type:"office", zone:3, box:[388,414,438,485], more:[[388,486,510,532],[437,370,510,417]], door:[438,450]},
+  {id:"community-med", name:"Department of Community Medicine", short:"Community Medicine", type:"office", zone:3, box:[456,433,492,469], door:[456,458]},
+  {id:"vet-dean", name:"Veterinary College – Dean's Office", short:"Veterinary Dean", type:"office", zone:3, box:[511,370,560,484], door:[511,445], also:"vet medicine"},
+  {id:"cohs-dept", name:"College of Health Sciences – Department Offices", short:"Health Sciences Dept", also:"cohs", type:"office", zone:3, box:[1552,416,1601,485], more:[[1430,370,1482,484],[1482,370,1550,415],[1498,433,1535,468],[1482,486,1601,532]], door:[1552,455]},
+  {id:"general-education", name:"Department of General Education", short:"General Education", type:"office", zone:3, box:[905,986,931,1009], door:[931,992], also:"ge"},
+  {id:"elearning", name:"E-Learning Center", type:"office", zone:3, box:[932,1018,960,1037], more:[[905,1010,931,1037]], door:[955,1018], also:"moodle it support lms"},
+  {id:"cohmai-faculty", name:"COHMAI Faculty Office", short:"COHMAI Faculty", type:"office", zone:3, box:[1017,808,1085,862], door:[1017,838]},
+  {id:"faculty-back", name:"Faculty Room – near Lecture Hall 35", short:"Faculty Room", type:"office", zone:3, block:1, box:[1218,262,1262,344], door:[1240,344]},
+  {id:"academic-office", name:"Academic Office 1", type:"office", zone:3, box:[1007,390,1063,476], door:[1040,390]},
+  {id:"faculty-z3", name:"Faculty Office (near Drug Development Lab)", short:"Faculty", type:"office", zone:3, box:[1376,657,1462,682], door:[1376,662]},
+  {id:"clinical-tutor", name:"Clinical Tutor Office", type:"office", zone:1, box:[574,966,619,1051], door:[619,1043]},
+  {id:"student-affairs", name:"Office of Student Affairs", short:"Student Affairs", type:"office", zone:1, box:[617,1311,646,1345], door:[640,1311]},
+  {id:"admission", name:"Admission Office", type:"office", zone:1, box:[1056,1307,1112,1440], door:[1062,1307], also:"admissions registration"},
+  {id:"marketing", name:"Marketing Office", short:"Marketing", type:"office", zone:1, box:[911,1446,943,1478], door:[937,1478]},
+  {id:"admission-testing", name:"Admission Testing & Examination Center", short:"Testing Center", type:"office", zone:1, box:[911,1579,949,1616], door:[935,1579], also:"exam"},
+  {id:"alumni", name:"Alumni Office", type:"office", zone:1, box:[1021,1580,1038,1616], door:[1027,1580]},
+  {id:"wellbeing", name:"Wellbeing Center", type:"office", zone:2, box:[1432,1306,1461,1332], door:[1405,1318], also:"well being wellness counselling counseling student support centre"},
+  {id:"cashier", name:"Cashier", type:"office", zone:2, box:[1268,1256,1341,1274], door:[1278,1274], also:"fees payment finance"},
+
+  /* ---------- Facilities ---------- */
+  {id:"library", name:"Library Block Entrance", short:"Library", type:"facility", zone:3, pin:[998,1040], door:[998,1040], also:"books"},
+  {id:"reception", name:"Reception", type:"facility", zone:1, box:[995,1496,1024,1504], door:[1010,1495], also:"help desk information"},
+  {id:"admin-lobby", name:"Admin Block Lobby", short:"Lobby", type:"facility", zone:1, box:[967,1504,1031,1561], door:[967,1532]},
+  {id:"waiting", name:"Admin Waiting Area", short:"Waiting", type:"facility", zone:1, box:[984,1395,1050,1406], door:[1010,1406]},
+  {id:"cafe", name:"Blends & Brews Express", short:"Blends & Brews", type:"facility", zone:2, box:[1114,1190,1173,1274], door:[1170,1274], also:"coffee cafe food canteen"},
+  {id:"common-male", name:"Male Common Room", type:"facility", zone:2, box:[1187,1190,1245,1274], door:[1195,1274], also:"boys"},
+  {id:"common-female", name:"Female Common Room", type:"facility", zone:1, box:[811,1194,883,1278], door:[821,1278], also:"girls ladies"},
+  {id:"lift", name:"Lift (main corridor)", short:"Lift", type:"facility", zone:1, box:[912,1252,938,1276], door:[925,1277], also:"elevator"},
+  {id:"stairs-court", name:"Stairs – Courtyard", short:"Stairs", type:"facility", zone:1, box:[1036,1190,1080,1266], door:[1036,1258]},
+  {id:"stairs-admin", name:"Stairs – Admin Block", short:"Stairs", type:"facility", zone:1, box:[979,1443,1000,1484], door:[989,1443]},
+  {id:"stairs-z1", name:"Stairs – Zone 1", short:"Stairs", type:"facility", zone:1, box:[655,969,692,1004], door:[655,995]},
+  {id:"stairs-z2", name:"Stairs – Zone 2", short:"Stairs", type:"facility", zone:2, box:[1307,967,1341,1002], door:[1341,995]},
+  {id:"stairs-library", name:"Stairs – Library Block", short:"Stairs", type:"facility", zone:3, box:[1041,985,1085,1013], door:[1041,1003]},
+
+  /* ---------- Toilets ---------- */
+  {id:"wc-back", name:"Washroom – near Lecture Hall 35", short:"WC", type:"toilet", zone:3, block:1, box:[1262,262,1346,344], door:[1304,344], also:"toilet restroom bathroom"},
+  {id:"wc-m-north", name:"Male Toilets – near Lecture Hall 27", short:"WC M", type:"toilet", zone:3, box:[904,478,988,502], door:[988,484], also:"washroom restroom bathroom"},
+  {id:"wc-f-north", name:"Female Toilets – near Academic Office 1", short:"WC F", type:"toilet", zone:3, box:[1007,478,1087,502], door:[1007,484], also:"washroom restroom bathroom"},
+  {id:"wc-f-z3", name:"Female Toilets – near Lecture Hall 14", short:"WC F", type:"toilet", zone:3, box:[655,894,740,930], door:[655,900], also:"washroom restroom bathroom"},
+  {id:"wc-m-z3", name:"Male Toilets – near Microbiology Lab", short:"WC M", type:"toilet", zone:3, box:[1254,891,1341,927], door:[1341,897], also:"washroom restroom bathroom"},
+  {id:"wc-f-library", name:"Female Toilet – Library Block", short:"F", type:"toilet", zone:3, box:[1029,1016,1056,1037], door:[1048,1016], also:"washroom restroom bathroom"},
+  {id:"wc-m-library", name:"Male Toilet – Library Block", short:"M", type:"toilet", zone:3, box:[1058,1016,1085,1037], door:[1064,1016], also:"washroom restroom bathroom"},
+  {id:"wc-z1", name:"Toilets – near Lecture Hall 13", short:"WC", type:"toilet", zone:1, box:[694,969,742,1004], door:[694,987], also:"washroom restroom bathroom"},
+  {id:"wc-f-z2", name:"Female Toilets – near Biochemistry Lab", short:"WC F", type:"toilet", zone:2, box:[1255,967,1291,1002], door:[1291,985], also:"washroom restroom bathroom"},
+  {id:"wc-admin", name:"Male and Female Toilets – Admin Block", short:"WC", type:"toilet", zone:1, box:[1052,1446,1082,1480], door:[1052,1482], also:"washroom restroom bathroom"},
+
+  /* ---------- Entrances and exits ---------- */
+  {id:"main-entrance", name:"Main Entrance", type:"exit", zone:1, pin:[1002,1622], door:[1002,1622], also:"front gate"},
+  {id:"exit-admin", name:"Exit – Admin Block side door", short:"Exit", type:"exit", zone:1, pin:[868,1412], door:[868,1412]},
+  {id:"exit-east", name:"Exit – towards Lecture Halls 1 & 2", short:"Exit", type:"exit", zone:1, pin:[596,948], door:[596,948]},
+  {id:"exit-west", name:"Exit – towards Lecture Halls 3 & 4", short:"Exit", type:"exit", zone:2, pin:[1402,948], door:[1402,948]},
+  {id:"exit-medicine", name:"Exit – College of Medicine", short:"Exit", type:"exit", zone:1, pin:[430,1492], door:[430,1492]},
+  {id:"exit-nursing", name:"Exit – College of Nursing", short:"Exit", type:"exit", zone:2, pin:[1562,1488], door:[1562,1488]},
+  {id:"exit-veterinary", name:"Exit – Veterinary College", short:"Exit", type:"exit", zone:3, pin:[426,402], door:[426,402]},
+  {id:"exit-sw", name:"Exit – College of Health Sciences", short:"Exit", type:"exit", zone:3, pin:[1564,402], door:[1564,402]},
+  {id:"exit-back-1", name:"Exit – near Lecture Hall 27", short:"Exit", type:"exit", zone:3, pin:[976,366], door:[976,366]},
+  {id:"exit-back-2", name:"Exit – near Lecture Hall 29", short:"Exit", type:"exit", zone:3, pin:[1182,366], door:[1182,366]}
+  ],
+
+  /* Walking paths (corridor centre lines). */
+  indoor: [
+    [[640,602],[640,1291]], [[1358,602],[1358,1291]],              /* long left and right corridors */
+    [[640,602],[926,602]], [[1066,602],[1358,602]],                /* Dentistry and Physiotherapy corridors */
+    [[998,380],[998,1040]], [[820,380],[1345,380]],                /* Library block and back corridor */
+    [[976,380],[976,366]], [[1182,380],[1182,366]],
+    [[640,1291],[1358,1291]],                                      /* main corridor */
+    [[912,1291],[912,1412],[971,1412],[971,1484],[962,1498],[962,1570],[1002,1570],[1002,1622]],
+    [[912,1412],[868,1412]], [[971,1412],[1045,1412]],
+    [[962,1498],[930,1490]], [[962,1570],[935,1570]], [[971,1484],[1048,1490],[1048,1570],[1002,1570]],
+    [[640,948],[596,948]], [[1358,948],[1402,948]],
+    [[998,1002],[938,1002],[938,1013],[955,1013]], [[998,1003],[1041,1003]],[[1036,1003],[1036,1014],[1064,1014]],
+    [[640,987],[694,987]], [[1358,985],[1291,985]],
+    [[640,1291],[596,1335],[580,1350],[580,1410],[512,1410],[498,1425],[447,1425],[447,1476],[430,1492]],
+    [[447,1425],[447,1406],[487,1406]], [[498,1425],[503,1476],[447,1476]],
+    [[1358,1291],[1400,1328],[1413,1345],[1413,1402],[1474,1402],[1490,1415],[1546,1415],[1546,1472],[1562,1488]],
+    [[1490,1415],[1490,1466],[1546,1466]],
+    [[640,602],[598,562],[578,545],[578,488],[514,488],[497,470],[497,425],[446,425],[426,402]],
+    [[446,425],[446,476],[497,476]],
+    [[1358,602],[1396,563],[1410,548],[1474,548],[1474,496],[1492,476],[1492,425],[1545,425],[1564,402]],
+    [[1545,425],[1545,476],[1492,476]]
+  ],
+  outdoor: [
+    [[998,1040],[998,1291]],                                       /* Library steps to main corridor */
+    [[998,1060],[883,1060],[883,948],[640,948]],
+    [[998,1060],[1111,1060],[1111,948],[1358,948]],
+    [[1036,1258],[998,1258]],
+    [[596,948],[438,948],[428,904],[400,886],[336,886],[322,930],[279,930]],
+    [[1402,948],[1546,948],[1546,900],[1606,900],[1648,905],[1655,884]], [[1648,905],[1686,902]],
+    [[920,356],[1580,356],[1580,384],[1564,402]], [[976,366],[976,356]], [[1182,366],[1182,356]]   /* walkway to the new back block */
+  ],
+
+  /* Drawing only */
+  floors: {
+    1:[[530,964,742,1314],[617,934,655,968],[530,1186,884,1398],[884,1276,1113,1443],[909,1440,1089,1618],[510,1342,590,1424],[388,1368,562,1485],[437,1415,562,1533],[154,918,304,1050],[324,746,448,900],[251,842,326,940],[280,890,362,950]],
+    2:[[1254,964,1463,1314],[1341,926,1377,968],[1113,1188,1463,1392],[1404,1334,1484,1420],[1481,1358,1602,1475],[1433,1404,1555,1521],[1539,742,1665,876],[1625,872,1690,926],[1686,890,1822,1010]],
+    3:[[590,502,1405,622],[530,558,752,704],[530,700,742,935],[750,620,940,704],[903,692,1087,1039],[1055,620,1343,705],[1252,700,1463,929],[1374,570,1463,704],[1400,558,1463,602],[1339,600,1378,704],[986,600,1009,704],[745,372,1386,478],[903,476,1088,504],[510,475,592,560],[1403,475,1496,560],[388,414,562,532],[437,370,562,490],[1430,370,1552,486],[1481,416,1602,532]]
+  },
+  /* Unlabelled rooms: stores, service rooms and staff-only areas */
+  plain: [[530,966,573,1051,1],[530,1052,619,1080,1],[530,1311,590,1341,1],[589,1346,646,1396,1],[945,1307,1054,1393,1],[944,1446,966,1478,1],[950,1579,978,1616,1],[1039,1580,1085,1616,1],[1003,1443,1019,1486,1],[1086,1411,1112,1440,1],
+    [1255,1155,1341,1182,2],[1246,1237,1267,1274,2],[1268,1237,1341,1255,2],[1174,1190,1186,1274,2],[1173,1307,1219,1391,2],[1377,1335,1404,1391,2],[1410,1306,1431,1332,2],
+    [590,504,622,558,3],[679,504,697,587,3],[530,559,588,586,3],[530,588,574,620,3],[530,872,619,905,3],[530,907,619,934,3],[905,862,959,891,3],[1017,779,1085,806,3],[1254,837,1279,889,3],[884,613,922,640,3],[251,842,324,900,1]],
+  /* College names shown when the map is zoomed out */
+  areas: [{t:"College of Medicine|Dean's Office",at:[474,1450]},{t:"College of|Nursing",at:[1517,1440]},{t:"Veterinary|Dean's Office",at:[474,451]},{t:"College of|Dentistry",at:[735,665]},{t:"Health|Sciences",at:[1517,455]},{t:"College of|Pharmacy",at:[1408,1175]}],
+  gardens: [[758,716,886,928],[758,966,868,1178],[1128,764,1238,928],[1133,964,1240,1176],[912,1090,984,1240],[1014,1090,1090,1180],[316,908,414,992],[1560,906,1640,986],[430,1548,815,1672],[1180,1548,1565,1672]],
+  assembly: [{at:[726,1450],zone:1,who:"Staff"},{at:[1290,1450],zone:2,who:"Students"},{at:[1720,420],zone:3,who:"Staff and students"}]
+};
+
+/* Corrections made with the walking survey (open the page with ?survey).
+   The "Save new index.html" button in the survey writes this line for you. */
+const SURVEY=/*SURVEY-START*/{}/*SURVEY-END*/;
+</script>
+
+<style>
+:root{
+  --ink:#1A2130; --soft:#566072; --line:#D5DAE1; --ground:#E8ECEF; --paper:#fff;
+  --maroon:#8E1B2D; --maroon-d:#6F1220; --blue:#1467D8; --green:#1C7A46;
+  --z1:#FBEBDC; --z1r:#F4D0AC; --z1h:#EBAE73;
+  --z2:#EAF2DF; --z2r:#CDE0B3; --z2h:#A9C97F;
+  --z3:#E7E9F5; --z3r:#C7CCE8; --z3h:#A3ABD9;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font:400 16px/1.4 Overpass,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+#map{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map:active{cursor:grabbing}
+#map svg{width:100%;height:100%;display:block}
+.garden{fill:#D3E3CB}
+.floor-line{fill:none;stroke:#707A8A;stroke-width:5}
+.room{stroke:#7A8393;stroke-width:1;vector-effect:non-scaling-stroke}
+.pick{cursor:pointer}
+.r1{fill:var(--z1r)}.r2{fill:var(--z2r)}.r3{fill:var(--z3r)}
+.h1{fill:var(--z1h)}.h2{fill:var(--z2h)}.h3{fill:var(--z3h)}
+.p1{fill:#F1DFCC}.p2{fill:#DDE8CD}.p3{fill:#D8DBEC}
+.sel{stroke:var(--maroon);stroke-width:3}
+.lab{font-weight:600;text-anchor:middle;pointer-events:none;fill:var(--ink)}
+.route-case{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.route{fill:none;stroke:var(--maroon);stroke-linecap:round;stroke-linejoin:round}
+
+#plate{position:fixed;z-index:3;left:12px;top:calc(12px + env(safe-area-inset-top));background:var(--maroon);color:#fff;padding:10px 14px 8px;border-radius:6px;font-weight:700;line-height:1.15}
+#plate small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+#tools{position:fixed;z-index:3;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:8px}
+#tools button{width:46px;height:46px;border:1px solid var(--line);background:#fff;border-radius:6px;display:grid;place-items:center;padding:0}
+#tools svg{width:24px;height:24px}
+#locate[aria-pressed=true]{color:#fff;background:var(--blue);border-color:var(--blue)}
+#toast{position:fixed;z-index:4;left:12px;right:70px;top:calc(78px + env(safe-area-inset-top));max-width:380px;background:var(--ink);color:#fff;border-radius:6px;padding:11px 14px;font-size:15px}
+#toast button,#toast a{display:inline-block;color:#fff;background:none;border:0;padding:4px 0;margin-right:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+#sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--paper);border-top:4px solid var(--maroon);max-height:54%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.tall{max-height:none;top:0;border-top:0;padding-top:env(safe-area-inset-top)}
+#sheet h1,#sheet h2{font-size:21px;line-height:1.2;font-weight:800;margin:0;text-wrap:balance}
+.head{padding:14px 16px 10px;flex:none}
+.row{display:flex;gap:10px;align-items:center}
+.row>.grow{flex:1;min-width:0}
+.field{width:100%;height:50px;border:2px solid var(--ink);border-radius:6px;padding:3px 14px 0;font-size:17px;background:#fff;margin-top:10px}
+.field::placeholder{color:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;flex:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:2px 14px 0;border:1px solid #AEB6C2;background:#fff;border-radius:20px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+ul{list-style:none;margin:0;padding:0}
+.item{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:11px 16px;min-height:52px;display:flex;gap:12px;align-items:center}
+.item b{font-weight:600;display:block;line-height:1.25}
+.item span.d{color:var(--soft);font-size:14px;white-space:nowrap;margin-left:auto}
+.sw{flex:none;width:12px;height:28px;border-radius:2px}
+.muted{color:var(--soft);font-size:15px;margin:4px 0 0}
+.btn{height:50px;border-radius:6px;border:2px solid var(--maroon);background:var(--maroon);color:#fff;font-weight:700;font-size:17px;padding:3px 18px 0;flex:1}
+@media(hover:hover){.btn:hover{background:var(--maroon-d)}.btn.alt:hover{background:#FBF1F2}.item:hover{background:#F4F6F8}}
+.btn.alt{background:#fff;color:var(--maroon)}
+.btn.sm{height:44px;font-size:15px;padding:3px 8px 0;min-width:0}
+.big{font-size:30px;font-weight:800;line-height:1.1;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note{padding:0 16px 14px;margin:0}
+.btn:disabled{opacity:.35;cursor:default}
+.x{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:6px;margin:-6px -8px -6px 0}
+.x svg{width:22px;height:22px}
+.ends{border:1px solid var(--line);border-radius:6px;margin-top:4px}
+.ends button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 12px;min-height:46px}
+.ends button+button{border-top:1px solid var(--line)}
+.ends i{font-style:normal;color:var(--soft);width:42px;flex:none;font-size:15px}
+.ends b{font-weight:600;flex:1;line-height:1.25}
+.ends u{color:var(--maroon);font-weight:600;font-size:15px;text-decoration:none}
+.sum{font-size:21px;font-weight:800;margin:12px 0 10px}
+.sum span{font-weight:400;font-size:16px;color:var(--soft)}
+.steps li{display:flex;gap:14px;padding:12px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.steps svg,.now svg{flex:none;width:26px;height:26px;color:var(--maroon)}
+.steps b{font-weight:600;display:block;line-height:1.3}
+.now{display:flex;gap:14px;align-items:center;min-height:62px}
+.now svg{width:46px;height:46px}
+.now b{font-size:20px;line-height:1.2;font-weight:800;display:block}
+@media (min-width:860px){
+  #sheet,#sheet.tall{left:16px;top:16px;bottom:auto;right:auto;width:390px;max-height:calc(100% - 32px);border-top:4px solid var(--maroon);border-radius:6px;padding:0;box-shadow:0 2px 14px rgba(26,33,48,.18)}
+  #plate{left:auto;right:74px}
+  #toast{left:424px;right:auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pulse{animation:p 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes p{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.9);opacity:0}}
+}
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Ground floor map. Drag to move, pinch or scroll to zoom."></div>
+<div id="plate">GMU Campus Navigator<small>Ground floor</small></div>
+<div id="tools">
+  <button id="locate" aria-label="Show my location" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5V6M12 18v4.5M1.5 12H6M18 12h4.5"/></svg></button>
+  <button id="fit" aria-label="Show the whole map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+  <button id="north" aria-label="North direction. Press to show the whole map."><svg viewBox="0 0 24 24"><g id="needle"><path d="M12 2l4 10H8z" fill="#8E1B2D"/><path d="M12 22l4-10H8z" fill="#AEB6C2"/></g></svg></button>
+</div>
+<div id="toast" role="status" hidden></div>
+<section id="sheet" aria-label="Directions"></section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), C=CAMPUS, R=C.rooms, byId={};
+/* ---------- Survey corrections: applied on top of CAMPUS ---------- */
+const BASE=JSON.stringify(R), SVMODE=new URLSearchParams(location.search).has("survey"), SHIFT=[0,0], WALKED=[];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+let DRAFT=(SVMODE&&store.get("gmu-survey"))||JSON.parse(JSON.stringify(SURVEY));
+for(const[k,v]of[["rooms",{}],["add",[]],["hide",[]],["paths",[]],["gps",[]],["shift",[0,0]]])if(!DRAFT[k])DRAFT[k]=v;
+function applyDraft(){const all=JSON.parse(BASE).concat(JSON.parse(JSON.stringify(DRAFT.add))).filter(r=>!DRAFT.hide.includes(r.id)||r.id===C.mainEntrance);
+  R.splice(0,R.length,...all.map(r=>Object.assign(r,JSON.parse(JSON.stringify(DRAFT.rooms[r.id]||{})))));
+  for(const k in byId)delete byId[k];for(const r of R)byId[r.id]=r;SHIFT[0]=DRAFT.shift[0];SHIFT[1]=DRAFT.shift[1];WALKED.splice(0,WALKED.length,...DRAFT.paths);}
+applyDraft();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=r=>r.short||r.name;
+const HINT={hall:"Lecture hall",lab:"Laboratory",office:"College or office",facility:"Facility",toilet:"Toilet",exit:"Entrance or exit"};
+
+/* ---------- GPS <-> plan conversion (least-squares fit on CAMPUS.gps) ---------- */
+const LAT0=C.gps[0].lat, LON0=C.gps[0].lon, MY=110850, MX=111320*Math.cos(LAT0*Math.PI/180);
+const toM=(lat,lon)=>[(lon-LON0)*MX,(lat-LAT0)*MY];
+function solve3(A,b){const m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let j=i;j<3;j++)if(Math.abs(m[j][i])>Math.abs(m[p][i]))p=j;[m[i],m[p]]=[m[p],m[i]];for(let j=0;j<3;j++)if(j!==i){const f=m[j][i]/m[i][i];for(let k=i;k<4;k++)m[j][k]-=f*m[i][k];}}return m.map((r,i)=>r[3]/r[i]);}
+function fit(src,dst){const f=k=>{const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];src.forEach((s,i)=>{const v=[s[0],s[1],1];v.forEach((a,r)=>{b[r]+=a*dst[i][k];v.forEach((c,q)=>A[r][q]+=a*c);});});return solve3(A,b);};const u=f(0),v=f(1);return p=>[u[0]*p[0]+u[1]*p[1]+u[2],v[0]*p[0]+v[1]*p[1]+v[2]];}
+const P2M=fit(C.gps.map(g=>g.plan),C.gps.map(g=>toM(g.lat,g.lon)));
+const mo=P2M([0,0]),mx=P2M([1,0]),my=P2M([0,1]);
+const ux=[mx[0]-mo[0],mx[1]-mo[1]],uy=[my[0]-mo[0],my[1]-mo[1]],det=ux[0]*uy[1]-ux[1]*uy[0];
+const M2P=m=>{const a=m[0]-mo[0],b=m[1]-mo[1];return[(a*uy[1]-b*uy[0])/det,(b*ux[0]-a*ux[1])/det];};
+const SX=Math.hypot(...ux),SY=Math.hypot(...uy);            // metres per plan unit
+const UP=(Math.atan2(-uy[0],-uy[1])*180/Math.PI+360)%360;   // compass bearing of "up" on the map
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*SX,(a[1]-b[1])*SY);
+
+/* ---------- Path network ---------- */
+const SEG=[],cuts=new Map();
+function project(p,seg){const{a,b}=seg,dx=(b[0]-a[0])*SX,dy=(b[1]-a[1])*SY,t=Math.max(0,Math.min(1,((p[0]-a[0])*SX*dx+(p[1]-a[1])*SY*dy)/(dx*dx+dy*dy||1)));const q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];return{q,t,d:dist(p,q),seg};}
+const snap=p=>SEG.reduce((m,s)=>{const r=project(p,s);return r.d<m.d-1e-6?r:m;},{d:1e9});
+const key=p=>Math.round(p[0]*2)+","+Math.round(p[1]*2);
+function buildNet(){SEG.length=0;
+for(const [list,out] of [[C.indoor,0],[C.outdoor,1],[WALKED.filter(w=>!w.out).map(w=>w.pts),0],[WALKED.filter(w=>w.out).map(w=>w.pts),1]])for(const l of list)for(let i=1;i<l.length;i++)SEG.push({a:l[i-1],b:l[i],out});
+cuts.clear();for(const s of SEG)cuts.set(s,[[0,s.a],[1,s.b]]);
+for(const s of SEG)for(const o of SEG)if(s!==o){
+  for(const p of [o.a,o.b]){const r=project(p,s);if(r.d<.15)cuts.get(s).push([r.t,p]);}
+  const d1=[s.b[0]-s.a[0],s.b[1]-s.a[1]],d2=[o.b[0]-o.a[0],o.b[1]-o.a[1]],k=d1[0]*d2[1]-d1[1]*d2[0];
+  if(Math.abs(k)>1e-6){const e=[o.a[0]-s.a[0],o.a[1]-s.a[1]],t=(e[0]*d2[1]-e[1]*d2[0])/k,w=(e[0]*d1[1]-e[1]*d1[0])/k;
+    if(t>=0&&t<=1&&w>=0&&w<=1)cuts.get(s).push([t,[s.a[0]+d1[0]*t,s.a[1]+d1[1]*t]]);}
+}
+for(const r of R){r.on=snap(r.door);cuts.get(r.on.seg).push([r.on.t,r.on.q]);}}
+buildNet();
+function graph(extra){const G=new Map(),add=(p,q,o)=>{const a=key(p),b=key(q);if(a===b)return;const w=dist(p,q)*(o?1.1:1);for(const[k,pt]of[[a,p],[b,q]])if(!G.has(k))G.set(k,{p:pt,e:[]});G.get(a).e.push([b,w]);G.get(b).e.push([a,w]);};
+  for(const s of SEG){const c=cuts.get(s).slice();if(extra&&extra.seg===s)c.push([extra.t,extra.q]);c.sort((a,b)=>a[0]-b[0]);for(let i=1;i<c.length;i++)add(c[i-1][1],c[i][1],s.out);}return G;}
+/* a place to start from: {room} or {pt} */
+const anchor=o=>o.room?o.room.on:snap(o.pt);
+function spread(from){const a=anchor(from),G=graph(a),D=new Map([[key(a.q),0]]),prev=new Map(),open=new Set([key(a.q)]);
+  while(open.size){let u=null;for(const k of open)if(u===null||D.get(k)<D.get(u))u=k;open.delete(u);const n=G.get(u);if(!n)break;for(const[v,w]of n.e){const d=D.get(u)+w;if(d<(D.has(v)?D.get(v):1e9)-1e-9){D.set(v,d);prev.set(v,u);open.add(v);}}}
+  return{a,G,D,prev};}
+function route(from,to){const s=spread(from);let k=key(to.on.q);if(!s.D.has(k))return null;const pts=[];while(k){pts.unshift(s.G.get(k).p);k=s.prev.get(k);}
+  if(from.room)pts.unshift(from.room.door);pts.push(to.door);
+  const out=[];for(const p of pts)if(!out.length||dist(p,out[out.length-1])>.25)out.push(p);
+  let len=0;for(let i=1;i<out.length;i++)len+=dist(out[i-1],out[i]);
+  return{pts:out,len,from,to,steps:steps(out,from,to)};}
+
+/* ---------- Turn-by-turn wording ---------- */
+const bear=(a,b)=>Math.atan2((b[1]-a[1])*SY,(b[0]-a[0])*SX)*180/Math.PI;
+const turn=(a,b)=>((b-a+540)%360)-180;         // positive = right
+const say=t=>{const a=Math.abs(t),s=t>0?"right":"left";return a<28?["Go straight on","up"]:a<58?["Bear "+s,s==="right"?"br":"bl"]:a<150?["Turn "+s,s]:["Turn around","back"];};
+const mtr=m=>m<10?Math.max(1,Math.round(m))+" m":Math.round(m/5)*5+" m";
+function mark(p,skip,max=7){let best=null,bd=max;for(const r of R){if(skip.includes(r)||r.type==="toilet"||/^(stairs|alumni|waiting|admin-lobby|exit-admin|cod-records|com-assoc|com-phase|marketing)/.test(r.id))continue;const d=dist(r.door,p);if(d<bd){bd=d;best=r;}}return best;}
+const lname=r=>r.id==="main-entrance"?"the Main Entrance":r.type==="exit"?"the exit doors":(r.type==="office"?short(r):r.name).replace(/ \(.*\)/,"");
+function steps(pts,from,to){
+  const legs=[];
+  for(let i=1;i<pts.length;i++){const h=bear(pts[i-1],pts[i]),l=dist(pts[i-1],pts[i]),z=legs[legs.length-1];
+    if(z&&Math.abs(turn(z.h,h))<12&&i>1&&!(from.room&&legs.length===1)&&i<pts.length-1){z.b=pts[i];z.l+=l;}else legs.push({a:pts[i-1],b:pts[i],h,l});}
+  const door=from.room&&!from.room.pin&&legs.length>1&&legs[0].l<6?legs.shift():null;
+  const end=legs.length>1&&legs[legs.length-1].l<6?legs.pop():null;
+  for(let i=1;i<legs.length-1;)if(legs[i].l<5){legs[i+1].l+=legs[i].l;legs[i+1].a=legs[i].a;legs.splice(i,1);}else i++;
+  for(let i=1;i<legs.length;)if(Math.abs(turn(legs[i-1].h,legs[i].h))<28){legs[i-1].l+=legs[i].l;legs[i-1].b=legs[i].b;legs[i-1].h=legs[i].h;legs.splice(i,1);}else i++;
+  const S=[],skip=[to,from.room].filter(Boolean);
+  legs.forEach((g,i)=>{let head,ic;const c=[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2],mid=snap(c).seg.out&&!SEG.some(s=>!s.out&&project(c,s).d<.6);
+    if(i===0){
+      if(door){const t=say(turn(door.h,g.h));head="Leave "+from.room.name.replace(/ \(.*\)/,"")+" and "+t[0].toLowerCase();ic=t[1];}
+      else{const m=mark(g.b,skip,14);head=!from.room&&dist(g.a,byId[C.mainEntrance].door)<7?"Go in through the Main Entrance":from.room?(from.room.type==="exit"?"Go in through "+(from.room.id==="main-entrance"?"the Main Entrance":"the exit doors"):"Start at "+from.room.name):(m&&legs.length>1?"Walk towards "+lname(m):"Follow the line on the map");ic="up";}
+    }else{const t=say(turn(legs[i-1].h,g.h)),m=mark(g.a,skip);head=t[0]+(m?" near "+lname(m):"");ic=t[1];}
+    S.push({head,ic,sub:"Walk "+mtr(g.l)+(mid?", outdoors":""),at:g.a,to:g.b});});
+  const g=legs[legs.length-1];let side="straight ahead";if(end){const t=turn(g.h,end.h);if(Math.abs(t)>28)side="on your "+(t>0?"right":"left");}
+  S.push({head:to.name+" is "+side,ic:"flag",sub:"You have arrived",at:pts[pts.length-1],to:pts[pts.length-1]});
+  return S;}
+
+/* ---------- Map drawing ---------- */
+const NS="http://www.w3.org/2000/svg";
+const box=(b,c,x="")=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" class="${c}" ${x}/>`;
+const FL=()=>[1,2,3].flatMap(z=>C.floors[z].map(b=>[b,z])).concat(R.filter(r=>r.block).map(r=>[[r.box[0]-2,r.box[1]-2,r.box[2]+2,r.box[3]+2],r.zone]));
+const roomy=b=>(b[2]-b[0])*Math.min(60,b[3]-b[1]);
+const boxes=r=>[r.box,...(r.more||[])].filter(Boolean);
+$("#map").innerHTML=`<svg xmlns="${NS}"><g id="world">
+ <g id="plan"></g> <g id="routeG"></g><g id="labels"></g><g id="pins"></g><g id="me"></g></g></svg>`;
+function paint(){$("#plan").innerHTML=` ${C.gardens.map(b=>box(b,"garden",'rx="6"')).join("")}
+ <g>${C.outdoor.concat(WALKED.filter(w=>w.out).map(w=>w.pts)).map(l=>`<polyline points="${l.join(" ")}" fill="none" stroke="#F8FAFB" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}</g>
+ <g>${FL().map(([b])=>box(b,"floor-line")).join("")}</g>
+ <g>${FL().map(([b,z])=>box(b,"",`fill="var(--z${z})"`)).join("")}</g>
+ <g>${[[524,488,574,548],[1417,488,1466,540],[524,1354,570,1400],[1424,1348,1470,1394]].map(b=>box(b,"garden room")).join("")}</g>
+ <g>${C.plain.map(b=>box(b,"room p"+b[4])).join("")}</g>
+ <g id="rooms">${R.map(r=>boxes(r).map(b=>box(b,`room pick ${r.type==="hall"?"h":"r"}${r.zone}`,`data-id="${r.id}"`)).join("")).join("")}</g>
+`;}
+paint();
+const svg=$("#map svg"),world=$("#world");
+let V={k:1,x:0,y:0},W=innerWidth,H=innerHeight;
+const wide=()=>innerWidth>=860;
+function free(){const s=$("#sheet").getBoundingClientRect();return wide()?{l:s.right+10,t:20,r:W-70,b:H-20}:{l:8,t:76,r:W-8,b:($("#sheet").classList.contains("tall")?H*.5:s.top)-10};}
+let queued=false;
+function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;world.setAttribute("transform",`translate(${V.x} ${V.y}) scale(${V.k})`);labels();overlay();});}
+function wrap(t,max){const o=[];for(const w of t.split(" ")){const l=o[o.length-1];if(l&&(l+" "+w).length<=max)o[o.length-1]=l+" "+w;else o.push(w);}return o;}
+function labels(){let h="";const k=V.k,fs=12/k,cw=6.6;
+  for(const r of R){if(!r.box)continue;const B=r.big||(r.big=boxes(r).reduce((a,b)=>roomy(b)>roomy(a)?b:a)),w=(B[2]-B[0])*k,hh=(B[3]-B[1])*k,on=S.to===r||(S.from&&S.from.room===r);let ls=null;
+    for(const t of w>150?[r.name.replace(" – "," "),short(r)]:[short(r)]){const l=wrap(t,Math.max(3,Math.floor((w-6)/cw)));if(Math.max(...l.map(a=>a.length))*cw<=w-4&&l.length*14<=hh-4){ls=l;break;}}
+    if(!ls&&r.type==="hall"){const n=short(r).match(/\d+/);if(n&&w>n[0].length*7+5&&hh>13)ls=[n[0]];}
+    if(!ls&&!on)continue;if(!ls)ls=[short(r)];
+    const x=(B[0]+B[2])/2,y=(B[1]+B[3])/2-(ls.length-1)*7/k;
+    h+=`<text class="lab" x="${x}" y="${y+4/k}" font-size="${fs}">${ls.map((l,i)=>`<tspan x="${x}" y="${y+4/k+i*14/k}">${esc(l)}</tspan>`).join("")}</text>`;}
+  if(k<.8)for(const a of C.areas){const l=a.t.split("|");h+=`<text class="lab" x="${a.at[0]}" y="${a.at[1]}" font-size="${11/k}" stroke="#fff" stroke-width="${3/k}" stroke-linejoin="round" paint-order="stroke" stroke-opacity=".85">${l.map((q,i)=>`<tspan x="${a.at[0]}" dy="${i?12/k:0}">${q}</tspan>`).join("")}</text>`;}
+  if(k>.42)for(const a of C.assembly)h+=`<text class="lab" x="${a.at[0]}" y="${a.at[1]}" font-size="${11/k}" style="fill:var(--green)">Assembly point ${a.zone}<tspan x="${a.at[0]}" dy="${14/k}" font-weight="400">${a.who}</tspan></text>`;
+  $("#labels").innerHTML=h;}
+const pinAt=(p,inner,cls="")=>`<g transform="translate(${p[0]} ${p[1]}) scale(${1/V.k})" ${cls}>${inner}</g>`;
+function overlay(){let h="";
+  for(const r of R)if(r.pin&&(V.k>.36||r===S.to||r.id==="main-entrance")){const lib=r.type!=="exit",c=lib?"#1A2130":"#1C7A46";
+    h+=pinAt(r.pin,`<rect x="-9" y="-9" width="18" height="18" rx="3" fill="${c}" stroke="#fff" stroke-width="1.5"/>${lib?'<path d="M-4.5-4h4v8h-4zM.5-4h4v8h-4z" fill="#fff"/>':'<path d="M-4 0H3M0-3.5L3.5 0 0 3.5" stroke="#fff" stroke-width="1.8" fill="none"/>'}${(V.k>.9||r.id==="main-entrance"||lib)?`<text y="23" class="lab" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(short(r))}</text>`:""}`,`class="pick" data-id="${r.id}"`);}
+  if(S.route){const p=S.route.pts,z=p[p.length-1],a=p[0];h+=pinAt(a,'<circle r="7" fill="#fff" stroke="#8E1B2D" stroke-width="4"/>')+pinAt(z,'<path d="M0 0C-4-9-12-13-12-22a12 12 0 0 1 24 0C12-13 4-9 0 0z" fill="#8E1B2D" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/>','pointer-events="none"');}
+  else if(S.view==="place")h+=pinAt(S.place.door,'<path d="M0 0C-4-9-12-13-12-22a12 12 0 0 1 24 0C12-13 4-9 0 0z" fill="#8E1B2D" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/>','pointer-events="none"');
+  $("#pins").innerHTML=h;
+  $("#routeG").innerHTML=S.route?`<polyline class="route-case" stroke-width="${10/V.k}" points="${S.route.pts.join(" ")}"/><polyline class="route" stroke-width="${5.5/V.k}" points="${S.route.pts.join(" ")}"/>`:"";
+  let m="";if(GPS.p&&GPS.near){const q=GPS.p;m=`<circle cx="${q[0]}" cy="${q[1]}" r="${GPS.acc/SX}" fill="#1467D8" fill-opacity=".1" stroke="#1467D8" stroke-opacity=".35" stroke-width="${1/V.k}" pointer-events="none"/>`+pinAt(q,`${GPS.head!=null?`<path d="M0-26L9-10H-9z" fill="#1467D8" transform="rotate(${GPS.head-UP})"/>`:""}<circle r="13" fill="#1467D8" class="pulse"/><circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>`,'pointer-events="none"');}
+  else if(S.from&&S.from.pt&&!S.from.gps)m=pinAt(S.from.pt,'<circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>','pointer-events="none"');
+  $("#me").innerHTML=m+(SVMODE?SV.dot():"");}
+let anim;
+function go(k,x,y){cancelAnimationFrame(anim);if(matchMedia("(prefers-reduced-motion:reduce)").matches){V={k,x,y};draw();return;}const a={...V},t0=performance.now();const f=t=>{const u=Math.min(1,(t-t0)/380),e=1-(1-u)**3;V={k:a.k+(k-a.k)*e,x:a.x+(x-a.x)*e,y:a.y+(y-a.y)*e};draw();if(u<1)anim=requestAnimationFrame(f);};anim=requestAnimationFrame(f);}
+function fitTo(pts,maxk=2.2,pad=46){const f=free(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);const k=Math.min(maxk,Math.max(40,f.r-f.l-pad*2)/(b-a||1),Math.max(40,f.b-f.t-pad*2)/(d-c||1));go(k,(f.l+f.r)/2-(a+b)/2*k,(f.t+f.b)/2-(c+d)/2*k);}
+const fitAll=()=>fitTo([[384,256],[1606,1700]],2,6);
+const minK=()=>Math.min(W/1900,H/1500)*.7;
+
+/* pan, pinch, wheel, tap */
+const ptr=new Map();let moved=0,pinch=null;
+const zoomAt=(x,y,f)=>{const k=Math.max(minK(),Math.min(6,V.k*f)),r=k/V.k;V={k,x:x-(x-V.x)*r,y:y-(y-V.y)*r};draw();};
+svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=null;});
+svg.addEventListener("pointermove",e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+  if(ptr.size===1){V.x+=n[0]-o[0];V.y+=n[1]-o[1];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8)GPS.follow=false;}
+  ptr.set(e.pointerId,n);
+  if(ptr.size===2){moved=99;GPS.follow=false;const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinch){V.x+=c[0]-pinch.c[0];V.y+=c[1]-pinch.c[1];zoomAt(c[0],c[1],d/pinch.d);}pinch={d,c};}
+  draw();});
+const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);pinch=null;if(e.type==="pointerup"&&ptr.size===0&&moved<8)tap(e.clientX,e.clientY);};
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",e=>{e.preventDefault();GPS.follow=false;zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0016));},{passive:false});
+svg.addEventListener("dblclick",e=>zoomAt(e.clientX,e.clientY,1.7));
+function tap(x,y){const p=[(x-V.x)/V.k,(y-V.y)/V.k],el=document.elementFromPoint(x,y),t=el&&el.closest("[data-id]"),r=t&&byId[t.dataset.id];
+  if(SVMODE){SV.tap(p,r);return;}
+  if(SETUP){const m=P2M(p);toast(`Plan ${p.map(Math.round).join(", ")}. GPS ${(LAT0+m[1]/MY).toFixed(6)}, ${(LON0+m[0]/MX).toFixed(6)}${r?". id: "+esc(r.id):""}`);return;}
+  if(S.view==="mapfrom"){if(r)setFrom({room:r});else if(snap(p).d<14)setFrom({pt:snap(p).q});else toast("Tap inside the building or on a path.");return;}
+  if(S.view==="walk")return;
+  if(r){S.place=r;S.view="place";S.route=null;render();focus1(r);}}
+const focus1=r=>{const b=boxes(r);const pts=b.length?b.flatMap(q=>[[q[0],q[1]],[q[2],q[3]]]):[[r.pin[0]-60,r.pin[1]-60],[r.pin[0]+60,r.pin[1]+60]];fitTo(pts,1.5,70);};
+
+/* ---------- GPS ---------- */
+const GPS={on:false,p:null,acc:0,near:false,follow:false,head:null,raw:null,wid:null,far:null,off:0};
+function startGPS(done){
+  if(!("geolocation" in navigator)||!isSecureContext){toast("This page cannot read your location. Choose your starting point from the list.");done&&done(false);return;}
+  compass();if(GPS.on&&GPS.raw){done&&done(GPS.near);return;}
+  GPS.on=true;$("#locate").setAttribute("aria-pressed","true");toast("Finding your location…");let first=true;
+  if(GPS.wid!=null)navigator.geolocation.clearWatch(GPS.wid);
+  GPS.wid=navigator.geolocation.watchPosition(g=>{const c=g.coords,m=toM(c.latitude,c.longitude).map((v,i)=>v-SHIFT[i]),mid=P2M([998,1000]);GPS.far=Math.hypot(m[0]-mid[0],m[1]-mid[1]);GPS.near=GPS.far<230;
+    const acc=Math.max(3,c.accuracy),now=Date.now();
+    if(GPS.raw&&now-GPS.t<15000){const v=GPS.v+((now-GPS.t)/1000)*1.6,k=v/(v+acc*acc);GPS.raw=[GPS.raw[0]+(m[0]-GPS.raw[0])*k,GPS.raw[1]+(m[1]-GPS.raw[1])*k];GPS.v=v*(1-k);}else{GPS.raw=m;GPS.v=acc*acc;}
+    GPS.t=now;GPS.acc=acc;const p=M2P(GPS.raw),s=snap(p);GPS.p=s.d<Math.max(8,Math.min(acc,20))?s.q:p;
+    if(first){first=false;hideToast();if(!GPS.near)far();else if(acc>25)weak();done&&done(GPS.near);}
+    if(S.view==="walk")progress();
+    if(GPS.near&&GPS.follow)centre();draw();
+  },e=>{if(e.code!==1&&GPS.raw)return;stopGPS();toast(e.code===1?"Location is switched off for this page. Allow it in your browser settings, or choose your starting point from the list.":"Your phone could not find its location. Choose your starting point from the list.");if(first){first=false;done&&done(false);}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});}
+function stopGPS(){if(GPS.wid!=null)navigator.geolocation.clearWatch(GPS.wid);Object.assign(GPS,{on:false,wid:null,p:null,raw:null,near:false,follow:false});$("#locate").setAttribute("aria-pressed","false");draw();}
+const centre=()=>{const f=free(),k=Math.max(V.k,.9);go(k,(f.l+f.r)/2-GPS.p[0]*k,(f.t+f.b)/2-GPS.p[1]*k);};
+function far(){const e=byId[C.mainEntrance],m=P2M(e.door);toast(`You are ${GPS.far<1000?Math.round(GPS.far/10)*10+" m":(GPS.far/1000).toFixed(1)+" km"} from campus. Directions start at the Main Entrance.<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${(LAT0+m[1]/MY).toFixed(6)},${(LON0+m[0]/MX).toFixed(6)}">Get to GMU with Google Maps</a>`,14000);}
+function weak(){toast(`GPS is weak here (within about ${Math.round(GPS.acc)} m). If the blue dot looks wrong, set your spot yourself.<br><button data-act="pickfrom">Choose where I am</button>`,14000);}
+let compassOn=false;
+function compass(){if(compassOn)return;const on=()=>{compassOn=true;const f=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null)return;const a=(screen.orientation&&screen.orientation.angle)||0,n=(h+a)%360;if(GPS.head==null||Math.abs(turn(GPS.head,n))>4){GPS.head=n;if(GPS.p)draw();}};addEventListener("deviceorientationabsolute",f);addEventListener("deviceorientation",f);};
+  const D=window.DeviceOrientationEvent;if(!D)return;if(D.requestPermission)D.requestPermission().then(r=>r==="granted"&&on()).catch(()=>{});else on();}
+function progress(){if(!GPS.near||GPS.acc>22)return;const p=M2P(GPS.raw),L=S.route.pts;let best={d:1e9};let run=0;
+  for(let i=1;i<L.length;i++){const r=project(p,{a:L[i-1],b:L[i]});if(r.d<best.d)best={d:r.d,at:run+dist(L[i-1],r.q)};run+=dist(L[i-1],L[i]);}
+  if(best.d>Math.max(16,GPS.acc*1.3)){if(++GPS.off>=4){GPS.off=0;S.from={pt:GPS.p,gps:true};const n=route(S.from,S.to);if(n){S.route=n;S.i=0;toast("Route updated from your location.",4000);render();}}return;}
+  GPS.off=0;const along=q=>{let u=0,b=[1e9,0];for(let i=1;i<L.length;i++){const r=project(q,{a:L[i-1],b:L[i]});if(r.d<b[0])b=[r.d,u+dist(L[i-1],r.q)];u+=dist(L[i-1],L[i]);}return b[1];};
+  let i=0;S.route.steps.forEach((s,n)=>{if(best.at>=along(s.at)-4)i=n;});if(i>S.i){S.i=i;render();}}
+
+/* ---------- Panel ---------- */
+const S={view:"home",cat:"hall",q:"",from:null,to:null,place:null,route:null,i:0};
+const CATS=[["hall","Lecture halls"],["lab","Labs"],["office","Colleges and offices"],["facility","Facilities"],["toilet","Toilets"],["exit","Exits"]];
+const I={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+const ic=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={up:ic('<path d="M12 21V4M5.5 10.5L12 4l6.5 6.5"/>'),right:ic('<path d="M6 21v-8a4 4 0 0 1 4-4h10M15 4l5 5-5 5"/>'),left:ic('<path d="M18 21v-8a4 4 0 0 0-4-4H4M9 4L4 9l5 5"/>'),br:ic('<path d="M8 21v-6L18 5M10 5h8v8"/>'),bl:ic('<path d="M16 21v-6L6 5M14 5H6v8"/>'),back:ic('<path d="M7 21V9a5 5 0 0 1 10 0v9M13 14l4 4 4-4"/>'),flag:ic('<path d="M6 21V4h12l-3 4 3 4H6"/>')};
+const norm=s=>s.toLowerCase().replace(/lecture\s*hall/g,"lh").replace(/\blh\s*0*(\d)/g,"lh$1").replace(/\bpbl\s*0*(\d)/g,"pbl$1").replace(/[^a-z0-9]+/g," ").trim();
+function index(){for(const r of R){r.key=" "+norm(r.name+" "+(r.short||"")+" "+(r.also||"")+" "+r.id+" zone"+r.zone);r.num=(r.id.match(/^(?:lh|pbl)(\d+)$/)||[])[1];}}
+index();
+function find(q){const n=norm(q),w=n.split(" ");if(!n)return[];const hit=R.filter(r=>w.every(t=>r.key.includes(" "+t))||(/^\d+$/.test(n)&&r.num===n));const src=hit.length?hit:R.filter(r=>w.every(t=>r.key.includes(t)));
+  return src.sort((a,b)=>(b.num===n)-(a.num===n)||(norm(b.name)===n)-(norm(a.name)===n));}
+const fname=f=>!f?"Choose where you are":f.room?f.room.name:f.gps?"My location":"Spot on the map";
+function listHTML(){const n=S.q.trim();let L=n?find(n):R.filter(r=>r.type===S.cat);const D=S.from?spread(S.from).D:null,d=r=>D?D.get(key(r.on.q)):null;
+  if(!n&&D&&(S.cat==="toilet"||S.cat==="exit"))L=L.slice().sort((a,b)=>d(a)-d(b));
+  if(!L.length)return`<p class="muted" style="padding:6px 16px 18px">No room matches “${esc(n)}”. Try a number such as 14, or a word such as pharmacy.</p>`;
+  return`<ul>${L.map(r=>`<li><button class="item" data-pick="${r.id}"><i class="sw" style="background:var(--z${r.zone}h)"></i><span><b>${esc(r.name)}</b><span class="muted">Zone ${r.zone}</span></span>${D&&S.view==="home"?`<span class="d">${mtr(d(r))}</span>`:""}</button></li>`).join("")}</ul>`;}
+const chips=()=>`<div class="chips" ${S.q.trim()?"hidden":""}>${CATS.map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${t}</button>`).join("")}</div>`;
+function render(){if(SVMODE){SV.render();return;}const e=$("#sheet");let h="";e.classList.toggle("tall",S.view==="from"||(S.view==="home"&&S.typing&&!wide()));
+  document.querySelectorAll("#rooms .sel").forEach(n=>n.classList.remove("sel"));const t=S.view==="place"?S.place:S.to;if(t&&S.view!=="home")document.querySelectorAll(`#rooms [data-id="${t.id}"]`).forEach(n=>n.classList.add("sel"));
+  if(S.view==="home"||S.view==="from"){const f=S.view==="from";
+    h=`<div class="head"><div class="row"><h1 class="grow">${f?"Where are you now?":"Where do you want to go?"}</h1>${f||S.typing?`<button class="x" data-act="${f?"backroute":"untype"}" aria-label="Close">${I.x}</button>`:""}</div>
+    ${f?`<div class="row" style="margin-top:12px"><button class="btn" data-act="usegps">Use my GPS</button><button class="btn alt" data-act="tapmap">Tap the map</button></div><p class="muted" style="margin-top:10px">Or choose the room or door nearest to you.</p>`:""}
+    <input class="field" id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${f?"Search for your nearest room":"Search for a room"}" placeholder="Room number or name" value="${esc(S.q)}"></div>${chips()}<div class="scroll" id="list">${listHTML()}</div>`;}
+  else if(S.view==="mapfrom")h=`<div class="head"><div class="row"><h2 class="grow">Tap where you are</h2><button class="x" data-act="pickfrom" aria-label="Close">${I.x}</button></div><p class="muted">Tap a room, or a spot in a corridor.</p></div>`;
+  else if(S.view==="place"){const r=S.place;h=`<div class="head"><div class="row"><h2 class="grow">${esc(r.name)}</h2><button class="x" data-act="home" aria-label="Close">${I.x}</button></div><p class="muted">${HINT[r.type]}, Zone ${r.zone}, ground floor${r.was?`<br>Marked ${r.was} on the older evacuation plan`:""}</p><div class="row" style="margin:14px 0 4px"><button class="btn" data-act="goto">Directions</button><button class="btn alt" data-act="iamhere">I am here</button></div></div>`;}
+  else if(S.view==="route"){const r=S.route;h=`<div class="head"><div class="row"><h2 class="grow">Directions</h2><button class="x" data-act="share" aria-label="Share this route">${ic('<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>')}</button><button class="x" data-act="home" aria-label="Close directions">${I.x}</button></div>
+    <div class="ends"><button data-act="pickfrom"><i>From</i><b>${esc(fname(S.from))}</b><u>Change</u></button><button data-act="pickto"><i>To</i><b>${esc(S.to.name)}</b><u>Change</u></button></div>
+    ${r?`<div class="row" style="margin-top:10px"><p class="sum grow" style="margin:0">${Math.max(1,Math.round(r.len/72))} min <span>${mtr(r.len)}</span></p><button class="btn" data-act="walk" style="flex:none">Start walking</button></div>`:`<p class="muted" style="margin-top:12px">Tell us where you are to see the route.</p>`}</div>
+    ${r?`<div class="scroll"><ol class="steps" style="list-style:none;margin:0;padding:0">${r.steps.map(s=>`<li>${IC[s.ic]}<span><b>${esc(s.head)}</b><span class="muted">${s.sub}</span></span></li>`).join("")}</ol></div>`:""}`;}
+  else if(S.view==="walk"){const r=S.route,s=r.steps[S.i],last=S.i===r.steps.length-1;h=`<div class="head"><div class="row" style="margin-bottom:8px"><p class="muted grow" style="margin:0">Step ${S.i+1} of ${r.steps.length} to ${esc(short(S.to))}</p><button class="x" data-act="endwalk" aria-label="Stop walking directions">${I.x}</button></div>
+    <div class="now" aria-live="polite">${IC[s.ic]}<span><b>${esc(s.head)}</b><span class="muted">${s.sub}</span></span></div>
+    <div class="row" style="margin:12px 0 4px"><button class="btn alt" data-act="prev" ${S.i?"":"disabled"}>Back</button><button class="btn" data-act="${last?"home":"next"}">${last?"Finish":"Next step"}</button></div></div>`;}
+  e.innerHTML=h;draw();}
+function calc(){S.route=S.from&&S.to?route(S.from,S.to):null;S.view="route";S.typing=false;S.q="";render();if(S.route)fitTo(S.route.pts);else focus1(S.to);}
+function setTo(r){S.to=r;if(S.from&&S.from.gps){if(GPS.near)S.from={pt:GPS.p,gps:true};}
+  if(S.from)return calc();
+  if(GPS.on&&GPS.raw){S.from=GPS.near?{pt:GPS.p,gps:true}:{room:byId[C.mainEntrance]};return calc();}
+  S.from=r.id===C.mainEntrance?null:{room:byId[C.mainEntrance]};calc();
+  startGPS(ok=>{if(ok&&S.view==="route"&&S.from&&S.from.room&&S.from.room.id===C.mainEntrance){S.from={pt:GPS.p,gps:true};calc();}});}
+function setFrom(f){S.from=f;hideToast();if(S.to&&f.room===S.to){S.from=null;S.view="from";render();toast("You are already there. Choose a different starting point.");return;}if(S.to)calc();else{S.view="home";S.typing=false;S.q="";render();toast("Starting point set: "+esc(fname(f)),3500);}}
+const stepView=()=>{const s=S.route.steps[S.i];fitTo([s.at,s.to],1.7,60);};
+const ACT={
+  home(){S.view="home";S.route=null;S.to=null;S.place=null;S.q="";S.typing=false;render();fitAll();},
+  untype(){S.typing=false;S.q="";render();},
+  goto(){setTo(S.place);}, iamhere(){S.to=null;setFrom({room:S.place});},
+  pickfrom(){hideToast();if(S.view==="walk")GPS.follow=false;S.view="from";S.q="";render();}, pickto(){S.view="home";S.route=null;S.q="";S.typing=!wide();render();},
+  backroute(){S.q="";if(S.to)calc();else ACT.home();},
+  tapmap(){S.view="mapfrom";S.route=null;render();fitAll();},
+  usegps(){startGPS(ok=>{if(ok)setFrom({pt:GPS.p,gps:true});else if(GPS.on){S.from={room:byId[C.mainEntrance]};if(S.to&&S.to!==S.from.room)calc();else ACT.home();}});},
+  walk(){S.view="walk";S.i=0;GPS.follow=!!(S.from.gps&&GPS.near);render();stepView();},
+  next(){S.i++;GPS.follow=false;render();stepView();}, prev(){S.i--;GPS.follow=false;render();stepView();},
+  endwalk(){GPS.follow=false;calc();},
+  async share(){const u=new URL(location.href.split(/[?#]/)[0]);u.searchParams.set("to",S.to.id);if(S.from&&S.from.room)u.searchParams.set("from",S.from.room.id);const d={title:"GMU Campus Navigator",text:"Directions to "+S.to.name,url:u.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u.href);toast("Link copied.",3000);}}catch(e){if(e.name!=="AbortError")toast("Copy this link: "+esc(u.href));}}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.act)ACT[b.dataset.act]();
+  else if(b.dataset.cat){S.cat=b.dataset.cat;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));$("#list").innerHTML=listHTML();$("#list").scrollTop=0;}
+  else if(b.dataset.pick){const r=byId[b.dataset.pick];S.view==="from"?setFrom({room:r}):setTo(r);}});
+$("#sheet").addEventListener("input",e=>{if(e.target.id!=="q")return;S.q=e.target.value;$(".chips").hidden=!!S.q.trim();$("#list").innerHTML=listHTML();});
+$("#sheet").addEventListener("focusin",e=>{if(e.target.id==="q"&&S.view==="home"&&!S.typing&&!wide()){S.typing=true;render();$("#q").focus();}});
+$("#sheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"&&S.q.trim()){const b=$("#list [data-pick]");if(b)b.click();}});
+$("#fit").onclick=()=>{GPS.follow=false;S.route?fitTo(S.route.pts):fitTo([[150,250],[1826,1660]],2,6);};
+$("#north").onclick=()=>toast("The red needle points north. The main entrance side of the campus faces north-east.",5000);
+$("#locate").onclick=()=>{if(GPS.on&&GPS.near&&!GPS.follow){GPS.follow=true;centre();}else if(GPS.on&&GPS.raw)stopGPS();else startGPS(ok=>{if(ok){GPS.follow=true;centre();}});};
+let tt;function toast(h,ms=7000){clearTimeout(tt);const t=$("#toast");t.innerHTML=h;t.hidden=false;tt=setTimeout(hideToast,ms);}
+function hideToast(){clearTimeout(tt);$("#toast").hidden=true;}
+$("#needle").setAttribute("transform",`rotate(${-UP} 12 12)`);
+addEventListener("resize",()=>{const w=W;W=innerWidth;H=innerHeight;if(W!==w){render();S.route?fitTo(S.route.pts):fitAll();}});
+
+/* ======================================================================
+   WALKING SURVEY  (open the page with ?survey)
+   Counts steps from a known door, so positions do not depend on GPS.
+   ====================================================================== */
+const SV={view:"start",pos:null,dir:null,trail:[],m:0,steps:0,since:0,pick:null,q:"",room:null,side:"right",mode:"door",hist:[],stride:store.get("gmu-stride")||.72,fixes:null,naming:false,
+  save(){if(!store.set("gmu-survey",DRAFT))toast("This browser cannot keep the survey. Save the file before you close the page.");applyDraft();buildNet();paint();index();},
+  change(fn){SV.hist.push(JSON.stringify(DRAFT));fn();SV.save();},
+  set(id,o){const own=DRAFT.add.find(r=>r.id===id);if(own)Object.assign(own,o);else DRAFT.rooms[id]=Object.assign(DRAFT.rooms[id]||{},o);},
+  count(){return Object.keys(DRAFT.rooms).length+DRAFT.add.length+DRAFT.hide.length+DRAFT.paths.length;},
+  right(){return[-SV.dir[1],SV.dir[0]];},
+  move(m){if(!SV.dir)return;SV.pos=[SV.pos[0]+SV.dir[0]*m/SX,SV.pos[1]+SV.dir[1]*m/SY];SV.m+=m;SV.since+=m;SV.trail[SV.trail.length-1]=SV.pos;SV.show();},
+  show(){const a=$("#svm");if(a){a.textContent=SV.m.toFixed(0)+" m";$("#svs").textContent=SV.steps+" steps";}
+    const f=free(),x=SV.pos[0]*V.k+V.x,y=SV.pos[1]*V.k+V.y;if(x<f.l+50||x>f.r-50||y<f.t+40||y>f.b-40)SV.centre();else draw();},
+  centre(){const f=free(),k=Math.max(V.k,1.3);go(k,(f.l+f.r)/2-SV.pos[0]*k,(f.t+f.b)/2-SV.pos[1]*k);},
+  step(){if(SV.view!=="walk"&&SV.view!=="mark")return;if(SV.view==="mark")return;SV.steps++;SV.move(SV.stride);},
+  dot(){let h="";if(SV.trail.length>1)h+=`<polyline points="${SV.trail.join(" ")}" fill="none" stroke="#1467D8" stroke-width="${4/V.k}" stroke-dasharray="${2/V.k} ${7/V.k}" stroke-linecap="round" pointer-events="none"/>`;
+    if(SV.pos)h+=pinAt(SV.pos,`${SV.dir?`<path d="M0-28L10-11H-10z" fill="#1467D8" transform="rotate(${Math.atan2(SV.dir[0],-SV.dir[1])*180/Math.PI})"/>`:""}<circle r="9" fill="#1467D8" stroke="#fff" stroke-width="3"/>`,'pointer-events="none"');return h;},
+  tap(p){if(SV.view!=="dir")return;const dx=(p[0]-SV.pos[0])*SX,dy=(p[1]-SV.pos[1])*SY;if(Math.hypot(dx,dy)<1)return;SV.dir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];SV.trail=[SV.pos,SV.pos];SV.m=SV.steps=SV.since=0;SV.view="walk";SV.render();SV.centre();},
+  turn(k){const r=SV.right();SV.dir=k>0?r:[-r[0],-r[1]];SV.trail.push(SV.pos);SV.since=0;draw();},
+  mark(){const r=SV.room,s=SV.right().map(v=>SV.side==="right"?v:-v),b=r.box&&r.box.slice(),ax=SV.dir[0]?0:1,fwd=SV.dir[ax]>0;
+    if(SV.mode==="door"||!b){const off=Math.min(3,Math.max(1.2,dist(r.door,r.on.q))),d=[SV.pos[0]+s[0]*off/SX,SV.pos[1]+s[1]*off/SY].map(v=>+v.toFixed(1)),t=[d[0]-r.door[0],d[1]-r.door[1]],cr=1-ax,mv=q=>q.map((v,i)=>+(v+t[i%2]).toFixed(1));if(!DRAFT.add.includes(r)&&Math.abs(t[cr])*(cr?SY:SX)<3){t[cr]=0;d[cr]=r.door[cr];}const o={door:d};if(b)o.box=mv(b);if(r.more)o.more=r.more.map(mv);if(r.pin)o.pin=d;SV.set(r.id,o);}
+    else{const lo=(SV.mode==="start")===fwd,i=lo?ax:ax+2,v=+SV.pos[ax].toFixed(1);if(lo?v>b[ax+2]-12:v<b[ax]+12){toast("That would make the room too small. Mark its door first, then its walls.");return false;}b[i]=v;const d=r.door.slice();d[ax]=Math.min(b[ax+2]-3,Math.max(b[ax]+3,d[ax]));SV.set(r.id,{box:b,door:d});}
+    return true;},
+  add(name,type){const s=SV.right().map(v=>SV.side==="right"?v:-v),d=[SV.pos[0]+s[0]*1.5/SX,SV.pos[1]+s[1]*1.5/SY],w=4,ax=SV.dir[0]?0:1,c=[d.slice(),d.slice()];c[0][ax]-=w/(ax?SY:SX);c[1][ax]+=w/(ax?SY:SX);c[1][1-ax]+=s[1-ax]*8/(ax?SX:SY);
+    const box=[Math.min(c[0][0],c[1][0]),Math.min(c[0][1],c[1][1]),Math.max(c[0][0],c[1][0]),Math.max(c[0][1],c[1][1])].map(v=>+v.toFixed(1));
+    const near=mark(SV.pos,[],60);let id=norm(name).replace(/ /g,"-")||"room";while(byId[id])id+="-2";
+    DRAFT.add.push({id,name,type,zone:near?near.zone:3,block:1,box,door:d.map(v=>+v.toFixed(1))});return id;},
+  list(){const n=SV.q.trim(),L=n?find(n):R.filter(r=>r.type==="hall"||r.type==="exit");return`<ul>${L.map(r=>`<li><button class="item" data-svpick="${r.id}"><i class="sw" style="background:var(--z${r.zone}h)"></i><span><b>${esc(r.name)}</b><span class="muted">Zone ${r.zone}</span></span></button></li>`).join("")}</ul>${n&&SV.pick==="mark"?`<p class="note" style="padding-top:12px"><button class="btn alt sm" style="width:100%" data-sv="new">Add “${esc(n)}” as a new room</button></p>`:""}`;},
+  render(){const e=$("#sheet"),v=SV.view,x=(a,l)=>`<button class="x" data-sv="${a}" aria-label="${l}">${I.x}</button>`,b=(a,t,c="alt",d="")=>`<button class="btn sm ${c}" data-sv="${a}" ${d}>${t}</button>`;let h="";e.classList.toggle("tall",v==="pick");
+    if(v==="start"){const n=SV.count(),g=DRAFT.gps.length;h=`<div class="scroll"><div class="head"><h1>Walking survey</h1><p class="muted">Start at a door that is correct on the map, walk at a normal pace, and mark each room as you reach it. Changes stay on this phone until you publish them.</p>
+      <div class="grid">${b("begin","Start a walk","")}${b("undo","Undo last change","alt",SV.hist.length?"":"disabled")}</div>
+      <p class="muted" style="margin-top:14px"><b>${n}</b> map change${n===1?"":"s"}, <b>${g}</b> GPS check${g===1?"":"s"}. Step length ${SV.stride.toFixed(2)} m.${g>=3?` ${SV.gpsText()}`:""}</p>
+      <div class="grid">${b("file","Save new index.html","alt",n||g?"":"disabled")}${b("copy","Copy survey data","alt",n||g?"":"disabled")}${g>=3?b("shift",Math.hypot(...DRAFT.shift)?"Remove GPS correction":"Correct GPS"):""}${n||g?b("clear",SV.sure?"Press again to erase":"Erase survey"):""}</div></div></div>`;}
+    else if(v==="pick")h=`<div class="head"><div class="row"><h2 class="grow">${{start:"Which door are you at?",known:"Which known place are you at?",mark:"Which room is here?"}[SV.pick]}</h2>${x("back","Close")}</div><input class="field" id="svq" type="search" autocomplete="off" aria-label="Search for a room" placeholder="${SV.pick==="mark"?"Room name, or type a new one":"Room number or name"}" value="${esc(SV.q)}"></div><div class="scroll" id="svlist">${SV.list()}</div>`;
+    else if(v==="dir")h=`<div class="head"><div class="row"><h2 class="grow">Which way will you walk?</h2>${x("stop","Close")}</div><p class="muted">Stand in the corridor outside ${esc(SV.from)}. Tap the map in the direction you will walk.</p></div>`;
+    else if(v==="walk")h=`<div class="head"><div class="row"><div class="grow"><p class="big" id="svm">${SV.m.toFixed(0)} m</p><p class="muted" id="svs" style="margin:0">${SV.steps} steps</p></div>${b("mark","Mark a room","","style=\"flex:none;padding:3px 20px 0\"")}</div>
+      <div class="grid">${b("left","I turned left")}${b("right","I turned right")}${b("minus","Move back 1 m")}${b("plus","Move on 1 m")}${b("known","At a known place")}${b("gps",SV.fixes?"Checking GPS…":"Check GPS here","alt",SV.fixes?"disabled":"")}</div>
+      <div class="grid" style="grid-template-columns:1fr">${b("finish","Finish walk")}</div></div>`;
+    else if(v==="mark"){const r=SV.room,o=(k,val,t)=>`<button class="chip" data-svset="${k}:${val}" aria-pressed="${SV[k]===val}">${t}</button>`;h=`<div class="scroll"><div class="head"><div class="row"><h2 class="grow">${esc(r.name)}</h2>${x("walkback","Close")}</div>
+      ${SV.naming?`<input class="field" id="svname" aria-label="New name" value="${esc(r.name)}"><div class="grid">${b("walkback","Cancel")}${b("rename","Save name","")}</div>`:`<p class="muted" style="margin:10px 0 6px">What is at your position?</p><div class="chips" style="padding:0 0 4px;flex-wrap:wrap">${o("mode","door","Its door")}${r.box?o("mode","start","The room starts")+o("mode","end","The room ends"):""}</div>
+      <div ${SV.mode==="door"?"":"hidden"}><p class="muted" style="margin:8px 0 6px">Which side of you is it?</p><div class="chips" style="padding:0">${o("side","left","Left")}${o("side","right","Right")}</div></div>
+      <div class="grid" style="grid-template-columns:1fr;margin-top:14px">${b("place","Save position","")}</div><div class="grid">${b("name","Change name")}${b("hide","Remove from map")}</div>`}</div></div>`;}
+    else if(v==="finish")h=`<div class="head"><h2>Add this walk as a path?</h2><p class="muted">Choose this only if the map has no path here yet. Students will be sent along it.</p><div class="grid">${b("pathin","Add, indoors")}${b("pathout","Add, outdoors")}</div><div class="grid" style="grid-template-columns:1fr">${b("stop","No, keep the map paths","")}</div></div>`;
+    e.innerHTML=h;draw();},
+  gpsShift(){const med=(i)=>{const a=DRAFT.gps.map(g=>[g.e[i],1/(g.acc*g.acc)]).sort((p,q)=>p[0]-q[0]),t=a.reduce((n,q)=>n+q[1],0);let u=0;for(const q of a){u+=q[1];if(u>=t/2)return q[0];}};return[med(0),med(1)].map(v=>+v.toFixed(2));},
+  gpsText(){const s=SV.gpsShift(),d=Math.hypot(...s),av=DRAFT.gps.reduce((n,g)=>n+Math.hypot(...g.e),0)/DRAFT.gps.length;return`GPS was ${av.toFixed(0)} m off on average, of which ${d.toFixed(0)} m is a constant offset${Math.hypot(...DRAFT.shift)?", now corrected":" that can be corrected"}.`;},
+  checkGPS(){if(!("geolocation" in navigator)){toast("This phone cannot give a GPS position here.");return;}const at=SV.pos.slice(),F=[];SV.fixes=F;SV.render();toast("Stand still for 12 seconds…",13000);
+    const w=navigator.geolocation.watchPosition(g=>F.push([toM(g.coords.latitude,g.coords.longitude),Math.max(3,g.coords.accuracy)]),()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+    setTimeout(()=>{navigator.geolocation.clearWatch(w);SV.fixes=null;if(!F.length)toast("No GPS signal here. Try again closer to a window or outside.");else{let sw=0,e=0,n=0;for(const[m,a]of F){const q=1/(a*a);sw+=q;e+=m[0]*q;n+=m[1]*q;}const t=P2M(at),d=[e/sw-t[0],n/sw-t[1]],acc=Math.min(...F.map(f=>f[1]));if(Math.hypot(...d)>150)toast("GPS puts you more than 150 m away, so this check was not saved.");else{SV.change(()=>DRAFT.gps.push({at:at.map(Math.round),e:d.map(v=>+v.toFixed(1)),acc:Math.round(acc)}));toast(`GPS is ${Math.hypot(...d).toFixed(0)} m off here. ${DRAFT.gps.length<3?"Check at least 3 places, spread around the building.":"Saved."}`);}}SV.render();},12000);},
+  async sensors(){try{const D=window.DeviceMotionEvent;if(D&&D.requestPermission)await D.requestPermission();}catch(e){}
+    if(!SV.listening){SV.listening=true;let g=9.8,sm=0,armed=true,last=0;addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;SV.seen=true;const m=Math.hypot(a.x,a.y,a.z);g+=(m-g)*.02;sm+=(m-g-sm)*.3;const t=performance.now();if(armed&&sm>.9&&t-last>300){armed=false;last=t;SV.step();}else if(sm<.1)armed=true;});}
+    try{if(navigator.wakeLock)SV.lock=await navigator.wakeLock.request("screen");}catch(e){}
+    setTimeout(()=>{if(!SV.seen)toast("This phone is not sharing its motion sensor. Use the “Move on 1 m” button instead.",9000);},2500);},
+  json(){const d=JSON.parse(JSON.stringify(DRAFT));return JSON.stringify(d).replace(/</g,"\\u003c");},
+  async file(){try{const t=await(await fetch(location.href.split(/[?#]/)[0],{cache:"no-store"})).text(),re=/\/\*SURVEY-START\*\/[^\n]*\/\*SURVEY-END\*\//;if(!re.test(t))throw 0;const out=t.replace(re,()=>"/*SURVEY-START*/"+SV.json()+"/*SURVEY-END*/"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));a.download="index.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast("Saved. Upload this index.html to GitHub in place of the old one.",9000);}catch(e){toast("The file could not be made here. Open the published page, or use “Copy survey data”.");}}
+};
+const SVA={
+  begin(){SV.pick="start";SV.q="";SV.view="pick";SV.render();SV.sensors();},
+  back(){SV.view=SV.pick==="start"?"start":"walk";SV.render();}, walkback(){SV.naming=false;SV.view="walk";SV.render();},
+  stop(){Object.assign(SV,{view:"start",pos:null,dir:null,trail:[],m:0,steps:0});if(SV.lock)SV.lock.release().catch(()=>{});SV.render();fitAll();},
+  undo(){DRAFT=JSON.parse(SV.hist.pop());SV.save();SV.render();toast("Last change undone.",2500);},
+  left(){SV.turn(-1);},right(){SV.turn(1);},minus(){SV.move(-1);},plus(){SV.move(1);},
+  mark(){SV.pick="mark";SV.q="";SV.view="pick";SV.render();}, known(){SV.pick="known";SV.q="";SV.view="pick";SV.render();},
+  gps(){SV.checkGPS();}, finish(){if(SV.m<3)return SVA.stop();SV.view="finish";SV.render();},
+  new(){const n=SV.q.trim();let id;SV.change(()=>{id=SV.add(n,/toilet|wash|\bwc\b/i.test(n)?"toilet":/\blab/i.test(n)?"lab":/office|faculty|department|college/i.test(n)?"office":/hall|pbl|\blh\b/i.test(n)?"hall":"facility");});SV.room=byId[id];SV.mode="door";SV.view="mark";SV.render();toast("Added. Check which side it is on, then save.",4000);},
+  place(){let ok=true;SV.change(()=>{ok=SV.mark();});if(!ok){SV.hist.pop();return;}SV.view="walk";SV.render();toast(esc(SV.room.name)+" saved.",2500);},
+  name(){SV.naming=true;SV.render();$("#svname").focus();},
+  rename(){const n=$("#svname").value.trim();if(!n)return;SV.change(()=>SV.set(SV.room.id,{name:n,short:n.replace(/^Lecture Hall /,"LH ")}));SVA.walkback();},
+  hide(){SV.change(()=>{const i=DRAFT.add.findIndex(r=>r.id===SV.room.id);if(i>=0)DRAFT.add.splice(i,1);else DRAFT.hide.push(SV.room.id);});SVA.walkback();toast("Removed. You can undo this from the survey page.",4000);},
+  path(out){const T=SV.trail.map(p=>p.map(v=>+v.toFixed(1))),j=p=>{const s=snap(p);return s.d<4?s.q.map(v=>+v.toFixed(2)):p;};T[0]=j(T[0]);T[T.length-1]=j(T[T.length-1]);SV.change(()=>DRAFT.paths.push({pts:T,out}));SVA.stop();toast("Path added.",2500);},
+  pathin(){SVA.path(0);},pathout(){SVA.path(1);},
+  shift(){SV.change(()=>{DRAFT.shift=Math.hypot(...DRAFT.shift)?[0,0]:SV.gpsShift();});SV.render();},
+  clear(){if(!SV.sure){SV.sure=true;SV.render();setTimeout(()=>{SV.sure=false;if(SV.view==="start")SV.render();},4000);return;}SV.sure=false;SV.change(()=>{DRAFT={rooms:{},add:[],hide:[],paths:[],gps:[],shift:[0,0]};});SV.render();},
+  file(){SV.file();}, async copy(){try{await navigator.clipboard.writeText(SV.json());toast("Copied. You can paste it into a message.",4000);}catch(e){toast("Copying is blocked in this browser. Use “Save new index.html”.");}}
+};
+if(SVMODE){document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+    if(d.sv)SVA[d.sv]();
+    else if(d.svset){const[k,v]=d.svset.split(":");SV[k]=v;SV.render();}
+    else if(d.svpick){const r=byId[d.svpick];
+      if(SV.pick==="mark"){SV.room=r;SV.mode="door";SV.naming=false;SV.view="mark";SV.render();}
+      else if(SV.pick==="start"){SV.pos=r.on.q.slice();SV.from=r.name;SV.dir=null;SV.trail=[];SV.view="dir";SV.render();SV.centre();}
+      else{const q=r.on.q.slice(),st=SV.trail[SV.trail.length-2],real=dist(st,q);let t="Position corrected.";if(SV.since>15&&real>10&&SV.steps){const n=SV.stride*real/SV.since;if(n>.4&&n<1.1){SV.stride=n;store.set("gmu-stride",n);t="Position corrected. Step length is now "+n.toFixed(2)+" m.";}}SV.pos=q;SV.trail[SV.trail.length-1]=q;SV.trail.push(q);SV.since=0;SV.view="walk";SV.render();SV.centre();toast(t,4000);}}});
+  $("#sheet").addEventListener("input",e=>{if(e.target.id==="svq"){SV.q=e.target.value;$("#svlist").innerHTML=SV.list();}});}
+
+/* links and QR codes: ?to=lh14   ?from=lh12   ?from=lh12&to=cashier   ?setup */
+const Q=new URLSearchParams(location.search),SETUP=Q.has("setup");
+if(SVMODE){render();fitAll();}
+else{render();
+const f=byId[(Q.get("from")||"").toLowerCase()],t=byId[(Q.get("to")||"").toLowerCase()];
+ if(f)S.from={room:f};
+ if(t&&t!==f)setTo(t);else{render();fitAll();if(f)toast("You are at "+esc(f.name)+". Choose where you want to go.");}
+ if(SETUP)toast("Setup mode: tap the map to read plan and GPS positions.");}
+</script>
+</body>
+</html>
