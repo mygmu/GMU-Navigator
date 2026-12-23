@@ -136,7 +136,7 @@ const CAMPUS = {
   {id:"student-affairs", name:"Office of Student Affairs", short:"Student Affairs", type:"office", zone:1, box:[617,1311,646,1345], door:[640,1311]},
   {id:"admission", name:"Admission Office", type:"office", zone:1, box:[1056,1307,1112,1440], door:[1062,1307], also:"admissions registration"},
   {id:"marketing", name:"Marketing Office", short:"Marketing", type:"office", zone:1, box:[911,1446,943,1478], door:[937,1478]},
-  {id:"admission-testing", name:"Admission Testing & Examination Center", short:"Testing Center", type:"office", zone:1, box:[911,1579,949,1616], door:[935,1579], also:"exam"},
+  {id:"admission-testing", vague:"admission", name:"Admissions Exam Center", type:"office", zone:1, box:[911,1579,949,1616], door:[935,1579], also:"exam admission testing examination center"},
   {id:"alumni", name:"Alumni Office", type:"office", zone:1, box:[1021,1580,1038,1616], door:[1027,1580]},
   {id:"wellbeing", name:"Wellbeing Center", type:"office", zone:2, box:[1432,1306,1461,1332], door:[1405,1318], also:"well being wellness counselling counseling student support centre"},
   {id:"cashier", name:"Cashier", type:"office", zone:2, box:[1268,1256,1341,1274], door:[1278,1274], also:"fees payment finance"},
@@ -205,9 +205,9 @@ const CAMPUS = {
     /* enter = the entrance that visitors are sent to for this place */
     {id:"testing-entrance", name:"Testing Center Entrance", short:"Testing Center Entrance", type:"exit", zone:3, pin:[627,799], door:[627,799], also:"exam examination assessment first floor"},
     {id:"testing-1", enter:"testing-entrance", desks:1, name:"Testing Center Hall 1", short:"Testing Hall 1", type:"hall", zone:3, box:[538,609,635,794], door:[627,794], also:"exam examination assessment"},
-    {id:"testing-2", enter:"testing-entrance", desks:1, name:"Testing Center Hall 2", short:"Testing Hall 2", type:"hall", zone:3, box:[622,513,920,608], door:[766,608], also:"exam examination assessment"},
+    {id:"testing-2", desks:1, name:"Testing Center Hall 2", short:"Testing Hall 2", type:"hall", zone:3, box:[622,513,920,608], door:[766,608], also:"exam examination assessment"},
     {id:"testing-wait", open:1, name:"Testing Center – Waiting Area and Lockers", short:"Waiting and lockers", type:"facility", zone:3, box:[571,833,621,889], door:[618,861], also:"exam"},
-    {id:"testing-office", name:"Testing Center", type:"office", zone:3, box:[538,832,564,889], door:[559,889], also:"exam examination assessment testing office"},
+    {id:"testing-office", vague:"office", name:"Testing Center", type:"office", zone:3, box:[538,832,564,889], door:[559,889], also:"exam examination assessment testing office"},
     {id:"qa-dean", name:"Quality Assurance Dean's Office", short:"QA Dean's Office", type:"office", zone:3, box:[553,903,606,938], more:[[607,903,621,921]], door:[600,903], also:"qa ie"},
     /* Clinical simulation (TICSSS) and OSCE */
     {id:"ticsss", open:1, name:"Thumbay Institute of Clinical Simulation and Surgical Skills (TICSSS)", short:"TICSSS", type:"facility", zone:3, box:[1343,887,1404,921], door:[1372,908], also:"ticsss sim simulation reception"},
@@ -326,15 +326,15 @@ const CAMPUS = {
     {id:"wc-f-osce", name:"Female Toilet and Changing Room – near OSCE Room 1", short:"F", type:"toilet", zone:3, box:[1387,513,1401,551], door:[1395,551], also:"washroom restroom bathroom"},
     {id:"wc-m-test1", enter:"testing-entrance", inner:1, name:"Male Toilet – inside Testing Center Hall 1", short:"M", type:"toilet", zone:3, box:[538,567,564,597], door:[545,597], also:"washroom restroom bathroom"},
     {id:"wc-f-test1", enter:"testing-entrance", inner:1, name:"Female Toilet – inside Testing Center Hall 1", short:"F", type:"toilet", zone:3, box:[565,567,591,597], door:[588,597], also:"washroom restroom bathroom"},
-    {id:"wc-m-test2", enter:"testing-entrance", inner:1, name:"Male Toilet – inside Testing Center Hall 2", short:"M", type:"toilet", zone:3, box:[593,570,621,597], door:[621,592], also:"washroom restroom bathroom"},
-    {id:"wc-f-test2", enter:"testing-entrance", inner:1, name:"Female Toilet – inside Testing Center Hall 2", short:"F", type:"toilet", zone:3, box:[593,542,621,569], door:[621,546], also:"washroom restroom bathroom"}
+    {id:"wc-m-test2", enter:"testing-2", inner:1, name:"Male Toilet – inside Testing Center Hall 2", short:"M", type:"toilet", zone:3, box:[593,570,621,597], door:[621,592], also:"washroom restroom bathroom"},
+    {id:"wc-f-test2", enter:"testing-2", inner:1, name:"Female Toilet – inside Testing Center Hall 2", short:"F", type:"toilet", zone:3, box:[593,542,621,569], door:[621,546], also:"washroom restroom bathroom"}
     ],
     indoor: [
       [[646,618],[1133,618],[1394,618]], [[646,618],[646,820],[638,850],[638,1287]],                 /* top and left corridors */
       [[638,1287],[1350,1287],[1350,927],[1350,908]], [[1350,908],[1394,908],[1394,560]],                       /* bottom and right corridors */
       [[1168,618],[1168,560],[1394,560]], [[1101,618],[1101,599]],                                   /* OSCE corridor, lecture hall */
       [[646,619],[630,619],[590,602],[545,602]], [[654,618],[654,592],[628,592],[628,546]],          /* inside the exam halls */
-      [[638,850],[627,838],[627,799]],                                                               /* Testing Center entrance, at the corner of Testing Hall 1 */
+      [[638,850],[627,838],[627,799]], [[627,799],[646,799]],                                                               /* Testing Center entrance, at the corner of Testing Hall 1 */
       [[638,861],[618,861]], [[638,896],[600,896],[559,896],[559,891]],
       [[638,1018],[579,1018],[579,1081]], [[638,1216],[600,1216],[600,1250],[574,1250]],
       [[638,1291],[606,1291]], [[638,1287],[638,1352],[647,1352]],
@@ -446,7 +446,7 @@ button:active{opacity:.72}
 #floors button{width:46px;height:44px;border:0;background:none;padding:0;font-weight:700;font-size:16px;color:var(--soft)}
 #floors button[aria-pressed=true]{background:var(--maroon);color:#fff}
 .walking #floors{top:calc(314px + env(safe-area-inset-top))}
-.ways{margin-top:12px}.ways .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}.ways .chip[aria-pressed=true]{background:var(--maroon)}.ways svg{width:19px;height:19px}
+.which{margin:6px 16px 2px;font-weight:700;font-size:18px}.ways{margin-top:12px}.ways .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}.ways .chip[aria-pressed=true]{background:var(--maroon)}.ways svg{width:19px;height:19px}
 .walking #brand{display:none}
 .walking #tools{top:calc(118px + env(safe-area-inset-top))}
 
@@ -635,7 +635,7 @@ const bear=(a,b)=>Math.atan2((b[1]-a[1])*SY,(b[0]-a[0])*SX)*180/Math.PI;
 const turn=(a,b)=>((b-a+540)%360)-180;         // positive = right
 const say=t=>{const a=Math.abs(t),s=t>0?"right":"left";return a<28?["Go straight on","up"]:a<58?["Bear "+s,s==="right"?"br":"bl"]:a<150?["Turn "+s,s]:["Turn around","back"];};
 const mtr=m=>m<10?Math.max(1,Math.round(m))+" m":Math.round(m/5)*5+" m";
-const SKIPMARK=/^(stairs|alumni|waiting|admin-lobby|exit-admin|cod-records|com-assoc|com-phase|marketing|wc-)/;
+const SKIPMARK=/^(stairs|alumni|waiting|admin-lobby|exit-admin|cod-records|com-assoc|com-phase|marketing|testing-entrance|wc-)/;
 function mark(p,skip,max=7){let best=null,bd=max;for(const r of R){if(skip.includes(r)||r.open&&fl(r.door)||SKIPMARK.test(r.id))continue;const d=dist(r.door,p);if(d<bd){bd=d;best=r;}}return best;}
 /* doors passed along a straight stretch, in walking order */
 function passed(g,skip){return R.filter(r=>!skip.includes(r)&&!(r.open&&fl(r.door))&&!SKIPMARK.test(r.id)&&r.type!=="exit").map(r=>{const q=project(r.on.q,{a:g.a,b:g.b});return{r,d:q.d,u:dist(g.a,q.q),side:turn(g.h,bear(r.on.q,r.door))>0?"right":"left"};}).filter(x=>x.d<1.5&&x.u>1).sort((a,b)=>a.u-b.u);}
@@ -652,7 +652,7 @@ function steps(pts,from,to){
   legs.forEach((g,i)=>{let head,ic;const c=[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2],out=snap(c).seg.out&&!SEG.some(s=>!s.out&&project(c,s).d<.6),L=dist(g.a,g.b),ps=passed(g,skip);
     if(i===0){
       if(door){const t=say(turn(door.h,g.h));head="Leave "+lname(from.room)+" and "+low(t[0]);ic=t[1];}
-      else{const m=mark(g.b,skip,14);head=!from.room&&dist(g.a,byId[C.mainEntrance].door)<7?"Go in through the Main Entrance":from.room?(from.room.type==="exit"&&!fl(from.room.door)?"Go in through "+(from.room.id==="main-entrance"?"the Main Entrance":"the exit doors"):"Start at "+lname(from.room)):(m&&legs.length>1?"Walk towards "+lname(m):"Follow the line on the map");ic="up";}
+      else{const fam=r=>norm(r.name).replace(/\d+$/,""),m=mark(g.b,skip.concat(R.filter(r=>r!==to&&fam(r)===fam(to))),14);head=!from.room&&dist(g.a,byId[C.mainEntrance].door)<7?"Go in through the Main Entrance":from.room?(from.room.type==="exit"&&!fl(from.room.door)?"Go in through "+(from.room.id==="main-entrance"?"the Main Entrance":"the exit doors"):"Start at "+lname(from.room)):(m&&legs.length>1?"Walk towards "+lname(m):"Follow the line on the map");ic="up";}
     }else{const t=say(turn(legs[i-1].h,g.h)),pl=dist(legs[i-1].a,legs[i-1].b),b=passed(legs[i-1],skip).filter(x=>pl-x.u>1.5&&pl-x.u<18).pop(),m=mark(g.a,skip);
       head=b?"After "+lname(b.r)+", "+low(t[0]):t[0]+(m?" near "+lname(m):"");ic=t[1];}
     /* one landmark to mention half-way along a long stretch */
@@ -668,7 +668,7 @@ const CLIMB={stairs:35,lift:40};                 // what a change of floor count
 const same=(p,q)=>key(p)===key(q);
 function trip(from,to,kind){
   /* some places are reached through one entrance (the Testing Center): lead there, unless the visitor is already inside */
-  const E=to.enter&&byId[to.enter];if(E&&E!==from.room&&!(from.room&&from.room.enter===to.enter)){const t=trip(from,E,kind);if(!t)return null;const g=t.legs[t.legs.length-1],z=g.steps[g.steps.length-1];z.head="Go in through the "+E.name;z.sub=to.name+" is inside";g.to=to;t.to=to;return t;}
+  const E=to.enter&&byId[to.enter];if(E&&E!==from.room&&!(from.room&&from.room.enter===to.enter)){const t=trip(from,E,kind);if(!t)return null;const g=t.legs[t.legs.length-1],z=g.steps[g.steps.length-1];z.head=E.type==="exit"?"Go in through the "+E.name:"Go into "+E.name;z.sub=to.name+" is inside";g.to=to;t.to=to;return t;}
 const s=spread(from,kind,to);let k=key(to.on.q);if(!s.D.has(k))return null;const P=[];while(k){P.unshift(s.G.get(k).p);k=s.prev.get(k);}
   const legs=[];let f=from,via=null;
   for(let i=1;i<P.length;i++)if(fl(P[i])!==fl(P[i-1])){const l=LINKS.find(l=>same(l.a.on.q,P[i-1])&&same(l.b.on.q,P[i])||same(l.b.on.q,P[i-1])&&same(l.a.on.q,P[i])),up=fl(P[i]),A=up?l.a:l.b,B=up?l.b:l.a,v={k:l.k,up,A,B};
@@ -1152,7 +1152,14 @@ function meMan(p,ang,ask){const M=MAN;if(RIDE&&fl(RIDE.r.door)===fl(p))p=liftFra
 /* floor buttons */
 let shownFloor=0;
 function floorLook(F){shownFloor=F;for(const b of document.querySelectorAll("#floors button"))b.setAttribute("aria-pressed",+b.dataset.floor===F);cv.classList.remove("swap");void cv.offsetWidth;cv.classList.add("swap");}
-document.querySelectorAll("#floors button").forEach(b=>b.onclick=()=>{const F=+b.dataset.floor;if(F===fl([V.cx]))return;cancelAnimationFrame(anim);GPS.follow=false;const g=legOn(F);if(S.view==="route"&&g){fitTo(g.pts,1.8,44);return;}V.cx+=F?OFF:-OFF;draw();});
+/* GPS cannot tell the floor. Until the visitor has set a place, the floor chosen here is also the floor GPS positions are put on. */
+function setFloor(F){const here=fl([V.cx])===F,sure=sharp();if(here&&(sure||GPS.fl===F))return;cancelAnimationFrame(anim);GPS.follow=false;
+  if(!sure&&!SVMODE){GPS.fl=F;keepFloor();placeGPS();if(S.view==="confirm"){GPS.hand=false;render();lookAt(guess());return;}}
+  const g=legOn(F);if(S.view==="route"&&g){fitTo(g.pts,1.8,44);return;}
+  if(!here)V.cx+=F?OFF:-OFF;if(S.view==="locate")render();
+  if(!inside([V.cx,V.cy],20))fitAll(F);else draw();
+  if(sure&&ME.p&&fl(ME.p)!==F&&(S.view==="home"||S.view==="walk"))toast(`This is the ${FLOOR[F]}.<br><button data-act="onfloor">I am on this floor</button>`,9000);}
+document.querySelectorAll("#floors button").forEach(b=>b.onclick=()=>setFloor(+b.dataset.floor));
 /* camera moves */
 let anim;
 function go(T,ms=520){cancelAnimationFrame(anim);if(T.cx!=null&&fl([T.cx])!==fl([V.cx]))V.cx+=fl([T.cx])?OFF:-OFF;const a={...V},b={...V,...T};b.rot=a.rot+Math.atan2(Math.sin(b.rot-a.rot),Math.cos(b.rot-a.rot));if(calm.matches||SVMODE&&ms<1){V=b;draw();return;}
@@ -1176,9 +1183,9 @@ function around(x,y,fn){const a=cam(V).from(x,y);fn();const b=cam(V).from(x,y);V
 const zoomAt=(x,y,f)=>around(x,y,()=>{V.k=Math.max(minK(),Math.min(6,V.k*f));});
 cv.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=null;});
 cv.addEventListener("pointermove",e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
-  if(ptr.size===1){const c=cam(V),a=c.from(...o),b=c.from(...n);V.cx+=a[0]-b[0];V.cy+=a[1]-b[1];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8)GPS.follow=false;}
+  if(ptr.size===1){const c=cam(V),a=c.from(...o),b=c.from(...n);V.cx+=a[0]-b[0];V.cy+=a[1]-b[1];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){GPS.follow=false;GPS.hand=true;}}
   ptr.set(e.pointerId,n);
-  if(ptr.size===2){moved=99;GPS.follow=false;const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  if(ptr.size===2){moved=99;GPS.follow=false;GPS.hand=true;const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=Math.atan2(b[1]-a[1],b[0]-a[0]);
     if(pinch){const w=cam(V).from(...pinch.c),dr=Math.atan2(Math.sin(r-pinch.r),Math.cos(r-pinch.r));V.k=Math.max(minK(),Math.min(6,V.k*d/pinch.d));if(!SVMODE)V.rot+=dr;const z=cam(V).from(...c);V.cx+=w[0]-z[0];V.cy+=w[1]-z[1];}pinch={d,c,r};}
   draw();});
 const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);pinch=null;if(e.type==="pointerup"&&ptr.size===0&&moved<8)tap(e.clientX,e.clientY);};
@@ -1212,12 +1219,6 @@ const VO={on:store.get("gmu-voice")!==false,said:{},
     if(s.mid&&left>12&&S.along-at(s)>=s.mid.u-1)VO.once("m"+i,s.mid.text);}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30};
-function heard(t){let q=t.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b(twenty|thirty) (one|two|three|four|five|six|seven|eight|nine)\b/g,(m,a,b)=>NUM[a]+NUM[b]).replace(/\b[a-z]+\b/g,w=>w in NUM?NUM[w]:w)
-    .replace(/\b(i am|i m|im|now|right|at|in|near|inside|outside|the|please|take me|go|to|where is|show me|i want|find|my|place|is|room)\b/g," ").replace(/\s+/g," ").trim();
-  if(!q)return[];let h=find(q);const n=(q.match(/\d+/)||[])[0];if(n&&!h.some(r=>r.num===n))h=R.filter(r=>r.num===n&&(/p ?b ?l/.test(q)?r.id.startsWith("pbl"):r.id.startsWith("lh"))).concat(h);
-  else if(n)h=h.filter(r=>r.num===n&&(!/p ?b ?l/.test(q)||r.id.startsWith("pbl"))).sort((a,b)=>b.id.startsWith("lh")-a.id.startsWith("lh"));
-  if(!h.length){const w=q.split(" ").filter(x=>x.length>3);h=R.map(r=>[r,w.filter(x=>r.key.includes(" "+x)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
-  return h;}
 /* ---------- Microphone ----------
    Every press answers at once: a short sound, a pulsing red button, moving bars and "Listening". */
 let AC=null,REC=null;
@@ -1228,13 +1229,13 @@ function chime(kind){try{const A=window.AudioContext||window.webkitAudioContext;
 function micLook(on){const f=$(".find"),b=f&&f.querySelector("button"),q=$("#q");if(!b)return;f.classList.toggle("listening",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Stop listening":"Say the place");
   if(on){q.dataset.ph=q.dataset.ph||q.placeholder;q.value="";q.placeholder="Listening, speak now";}else if(q.dataset.ph)q.placeholder=q.dataset.ph;}
 function listen(){if(!SR)return;if(REC){REC.stop();return;}try{speechSynthesis.cancel();}catch(e){}hideToast();
-  const view=S.view,where=view==="locate",rec=REC=new SR();let last=[],done=false,err="";S.q="";const box=$("#list");if(box)box.innerHTML="";micLook(true);chime("on");
+  const view=S.view,where=view==="locate",rec=REC=new SR();const prev=S.opts;let last=[],done=false,err="";S.q="";S.opts=null;const box=$("#list");if(box)box.innerHTML="";micLook(true);chime("on");
   rec.lang=/^en/i.test(navigator.language)?navigator.language:"en-IN";rec.maxAlternatives=3;rec.interimResults=true;
   const finish=()=>{if(done)return;done=true;REC=null;clearTimeout(limit);micLook(false);const q=$("#q");if(S.view!==view){return;}
     if(!last.length){if(q)q.value="";chime("off");toast(err==="not-allowed"||err==="service-not-allowed"?"The microphone is blocked for this page. Allow it in your browser settings, or type the place.":err==="audio-capture"?"No microphone was found. Type the place.":"I did not hear anything. Press the microphone and try again.",5000);return;}
     const wc=where?null:last.map(wcAsk).find(k=>k!=null);if(wc!=null){chime("ok");if(wc){goNear(wc);return;}S.q="toilet";if(q)q.value=S.q;const l=$("#list");if(l)l.innerHTML=listHTML();$("#sheet").classList.add("typing");VO.say("Male or female toilet?");return;}
-    const h=last.map(heard).find(x=>x.length)||[];if(!h.length){if(q)q.value="";chime("off");toast(`I heard “${esc(last[0])}”, but no place matches. Try again, or type it.`,6000);return;}
-    chime("ok");const r=h[0];if(q)q.value=r.name;setTimeout(()=>{if(S.view!==view)return;if(where){const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(r);},450);};
+    const P=prev&&prev.map(id=>byId[id]),pick=P&&last.map(t=>answer(t,P)).find(Boolean),h=pick?{sure:true,L:[pick]}:last.map(t=>which(t)).find(x=>x.L.length);if(!h){if(q)q.value="";chime("off");toast(`I heard “${esc(last[0])}”, but no place matches. Try again, or type it.`,6000);return;}
+    chime("ok");if(!h.sure){askWhich(h.L,last[0]);return;}const r=h.L[0];if(q)q.value=r.name;setTimeout(()=>{if(S.view!==view)return;if(where){const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(r);},450);};
   rec.onresult=e=>{const x=e.results[e.results.length-1];last=[...x].map(a=>a.transcript);const q=$("#q");if(q)q.value=last[0];if(x.isFinal!==false){finish();try{rec.stop();}catch(e){}}};
   rec.onerror=e=>{err=e.error;};rec.onend=finish;
   const limit=setTimeout(()=>{try{rec.stop();}catch(e){}setTimeout(finish,600);},9000);
@@ -1251,7 +1252,7 @@ const sharp=()=>ME.man||ME.ok;
 const inside=(p,m=0)=>FL().some(([b])=>p[0]>b[0]-m/SX&&p[0]<b[2]+m/SX&&p[1]>b[1]-m/SY&&p[1]<b[3]+m/SY);
 /* best guess for a rough GPS reading: a point outside the walls is moved to the nearest corridor */
 function guess(){if(GPS.known&&!ME.man)return GPS.known.at;const p=GPS.p;if(!p||inside(p))return p;return SEG.filter(s=>!s.out).reduce((m,s)=>{const q=project(p,s);return q.d<m.d?q:m;},{d:1e9}).q;}
-function setMe(p,man,ok=false){ME.p=p;ME.man=man;ME.ok=ok&&!man;ME.moved=false;ME.away=0;}
+function setMe(p,man,ok=false){ME.p=p;ME.man=man;ME.ok=ok&&!man;ME.moved=false;ME.away=0;if(GPS.fl!==fl(p)){GPS.fl=fl(p);}keepFloor();}
 const stride=()=>store.get("gmu-stride")||.7;
 const MO={cb:null,on:false,seen:false};
 function motion(cb){if(cb)MO.cb=cb;const D=window.DeviceMotionEvent;try{if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}
@@ -1326,14 +1327,18 @@ function onSteps(n){const m=n*stride();if(S.view==="walk")walkSteps(n);
    Indoors a phone is placed by Wi-Fi, so at the same spot it tends to make the same mistake. Each time somebody sets
    their exact place, the difference is remembered on that phone. GPS checks saved by the survey do the same for everyone. */
 const LEARNT=()=>store.get("gmu-places")||[];
-function learn(at,id){if(!GPS.raw||!GPS.near||Date.now()-GPS.t>60000)return;const t=P2M(at),e=[GPS.raw[0]-t[0],GPS.raw[1]-t[1]];if(Math.hypot(...e)>130)return;
+function learn(at,id){if(!GPS.raw||!GPS.near||Date.now()-GPS.t>60000)return;const t=P2M(ground(at)),e=[GPS.raw[0]-t[0],GPS.raw[1]-t[1]];if(Math.hypot(...e)>130)return;
   const L=LEARNT().filter(f=>Math.hypot(f.m[0]-GPS.raw[0],f.m[1]-GPS.raw[1])>4||dist(f.at,at)>4);L.push({at:at.map(v=>+v.toFixed(1)),id:id||null,m:GPS.raw.map(v=>+v.toFixed(1)),e:e.map(v=>+v.toFixed(1)),t:Date.now()});store.set("gmu-places",L.slice(-60));}
-function amend(m){const now=Date.now(),L=LEARNT().map(f=>({f,m:f.m,e:f.e,q:1/(1+(now-f.t)/6048e5)})).concat(DRAFT.gps.map(g=>{const t=P2M(g.at),e=[g.e[0]-SHIFT[0],g.e[1]-SHIFT[1]];return{f:null,m:[t[0]+e[0],t[1]+e[1]],e,q:.8,at:g.at,id:g.id};}));
-  let s=0,x=0,y=0,best=null;for(const c of L){const d=Math.hypot(c.m[0]-m[0],c.m[1]-m[1]);if(d>45)continue;const w=c.q/(d*d+9);s+=w;x+=c.e[0]*w;y+=c.e[1]*w;if(d<12&&(!best||w>best.w))best={w,at:c.f?c.f.at:c.at,id:c.f?c.f.id:c.id,mine:!!c.f};}
+function amend(m){const now=Date.now(),L=LEARNT().map(f=>({f,m:f.m,e:f.e,q:1/(1+(now-f.t)/6048e5)})).concat(DRAFT.gps.map(g=>{const t=P2M(ground(g.at)),e=[g.e[0]-SHIFT[0],g.e[1]-SHIFT[1]];return{f:null,m:[t[0]+e[0],t[1]+e[1]],e,q:.8,at:g.at,id:g.id};}));
+  let s=0,x=0,y=0,best=null;for(const c of L){const d=Math.hypot(c.m[0]-m[0],c.m[1]-m[1]);if(d>45)continue;const w=c.q/(d*d+9);s+=w;x+=c.e[0]*w;y+=c.e[1]*w;if(d<12&&(GPS.fl==null||fl(c.f?c.f.at:c.at)===GPS.fl)&&(!best||w>best.w))best={w,at:c.f?c.f.at:c.at,id:c.f?c.f.id:c.id,mine:!!c.f};}
   GPS.known=best;if(!s)return m;const a=Math.min(1,s*40);return[m[0]-x/s*a,m[1]-y/s*a];}
 
 /* ---------- GPS ---------- */
 const GPS={on:false,p:null,acc:0,near:false,follow:false,head:null,raw:null,wid:null,far:null,off:0};
+/* the floor GPS positions are put on: the visitor's last known floor, for up to 20 minutes (null = not known) */
+const keepFloor=()=>store.set("gmu-floor",{f:GPS.fl,t:Date.now()});
+{const k=store.get("gmu-floor");GPS.fl=k&&Date.now()-k.t<12e5?k.f:null;}
+function placeGPS(){if(!GPS.raw)return;const p=M2P(amend(GPS.raw)),a=GPS.acc;if(GPS.fl)p[0]+=OFF;const s=snap(p);GPS.p=s.d<Math.max(8,Math.min(a,20))?s.q:p;if(GPS.near&&!sharp())ME.p=GPS.p;}
 function startGPS(done){
   if(!("geolocation" in navigator)||!isSecureContext){GPS.err=0;done&&done(false);return;}
   compass();motion(onSteps);if(GPS.on&&GPS.raw){done&&done(GPS.near);return;}
@@ -1343,10 +1348,10 @@ function startGPS(done){
   GPS.wid=navigator.geolocation.watchPosition(g=>{if(first&&!timer)status("Finding where you are…");const c=g.coords,m=toM(c.latitude,c.longitude).map((v,i)=>v-SHIFT[i]),mid=P2M([998,1000]);GPS.far=Math.hypot(m[0]-mid[0],m[1]-mid[1]);GPS.near=GPS.far<230;
     const acc=Math.max(3,c.accuracy),now=Date.now();
     if(GPS.raw&&now-GPS.t<15000){const v=GPS.v+((now-GPS.t)/1000)*8,k=Math.max(.25,v/(v+acc*acc));GPS.raw=[GPS.raw[0]+(m[0]-GPS.raw[0])*k,GPS.raw[1]+(m[1]-GPS.raw[1])*k];GPS.v=v*(1-k);}else{GPS.raw=m;GPS.v=acc*acc;}
-    GPS.t=now;GPS.acc=acc;const p=M2P(amend(GPS.raw)),s=snap(p);GPS.p=s.d<Math.max(8,Math.min(acc,20))?s.q:p;
+    GPS.t=now;GPS.acc=acc;placeGPS();
     if(!GPS.near){if(!ME.man)ME.p=null;}
-    else if(ME.man){ME.away=acc<=8&&!inside(GPS.p,12)&&dist(ground(ME.p),GPS.p)>60?ME.away+1:0;if(ME.away===15)toast('You may have moved. Is your place on the map still right?<br><button data-act="fixplace">Set my place</button>',9000);}
-    else if(!ME.ok||(S.view!=="walk"&&acc<=15&&!inside(GPS.p,3))){ME.p=GPS.p;ME.moved=false;}
+    else if(ME.man){ME.away=acc<=8&&!inside(ground(GPS.p),12)&&dist(ground(ME.p),ground(GPS.p))>60?ME.away+1:0;if(ME.away===15)toast('You may have moved. Is your place on the map still right?<br><button data-act="fixplace">Set my place</button>',9000);}
+    else if(!ME.ok||(S.view!=="walk"&&acc<=15&&!fl(GPS.p)&&!inside(GPS.p,3))){ME.p=GPS.p;ME.moved=false;}
     if(first){if(!GPS.near)settle();else if(!timer)timer=setTimeout(settle,acc<=10?3500:6000);}
     if(S.view==="walk")progress();if(S.view==="confirm")confirmText();
     if(meShown()&&GPS.follow)centre();draw();
@@ -1361,31 +1366,57 @@ function progress(){if(ME.man||!GPS.near||GPS.acc>12||inside(GPS.p,3))return;con
 
 /* ---------- Panel ----------
    Flow: loading -> "Where are you now?" (only when GPS is not sure) -> "Where do you want to go?" -> route -> walk */
-const S={view:"home",q:"",from:null,to:null,place:null,route:null,i:0,note:"",all:false,trip:null,n:0,kind:null,near:null,climb:null,adv:null};
+const S={view:"home",q:"",from:null,to:null,place:null,route:null,i:0,note:"",all:false,trip:null,n:0,kind:null,near:null,climb:null,adv:null,opts:null};
 const ic=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={x:ic('<path d="M5 5l14 14M19 5L5 19"/>'),find:ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),mic:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),wc:ic('<circle cx="7.5" cy="5" r="1.6"/><circle cx="16.5" cy="5" r="1.6"/><path d="M5 9.5h5v5H8.8V20H6.2v-5.5H5zM16.5 9.5l-3 6h1.7V20h2.6v-4.5h1.7z"/>'),pin:ic('<path d="M12 21c-4-5-6.5-8-6.5-11a6.5 6.5 0 0 1 13 0c0 3-2.5 6-6.5 11z"/><circle cx="12" cy="10" r="2"/>')};
 const IC={up:ic('<path d="M12 21V4M5.5 10.5L12 4l6.5 6.5"/>'),right:ic('<path d="M6 21v-8a4 4 0 0 1 4-4h10M15 4l5 5-5 5"/>'),left:ic('<path d="M18 21v-8a4 4 0 0 0-4-4H4M9 4L4 9l5 5"/>'),br:ic('<path d="M8 21v-6L18 5M10 5h8v8"/>'),bl:ic('<path d="M16 21v-6L6 5M14 5H6v8"/>'),lift:ic('<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M9 10.5l3-3 3 3M9 14l3 3 3-3"/>'),stairs:ic('<path d="M3 20h5v-5h5v-5h5V5h3"/>'),back:ic('<path d="M7 21V9a5 5 0 0 1 10 0v9M13 14l4 4 4-4"/>'),flag:ic('<path d="M6 21V4h12l-3 4 3 4H6"/>')};
-const norm=s=>s.toLowerCase().replace(/lecture\s*hall/g,"lh").replace(/\blh\s*0*(\d)/g,"lh$1").replace(/\bpbl\s*0*(\d)/g,"pbl$1").replace(/[^a-z0-9]+/g," ").trim();
+const norm=s=>s.toLowerCase().replace(/\bcentre\b/g,"center").replace(/lecture\s*hall/g,"lh").replace(/\blh\s*0*(\d)/g,"lh$1").replace(/\bpbl\s*0*(\d)/g,"pbl$1").replace(/[^a-z0-9]+/g," ").trim();
 function index(){for(const r of R){r.key=" "+norm(r.name+" "+(r.short||"")+" "+(r.also||"")+" "+r.id+" zone"+r.zone+" "+FLOOR[fl(r.door)]);r.num=(r.id.match(/^(?:lh|pbl)(\d+)$/)||[])[1];}}
 index();
 function find(q){const n=norm(q),w=n.split(" ");if(!n)return[];const hit=R.filter(r=>w.every(t=>r.key.includes(" "+t))||(/^\d+$/.test(n)&&r.num===n));const src=hit.length?hit:R.filter(r=>w.every(t=>r.key.includes(t)));
   return src.sort((a,b)=>(b.num===n)-(a.num===n)||(norm(b.name)===n)-(norm(a.name)===n)||(norm(b.name)+" ").startsWith(n+" ")-(norm(a.name)+" ").startsWith(n+" "));}
+/* ---------- Which place is meant? ----------
+   Says whether a spoken or typed name points to one place. When several places fit, the visitor is asked. */
+const NUMW=w=>w in NUM?""+NUM[w]:w;
+function tidy(t){return norm(t.toLowerCase().replace(/[’']s\b/g,"s").replace(/[^a-z0-9 ]/g," ").replace(/\b(twenty|thirty) (one|two|three|four|five|six|seven|eight|nine)\b/g,(m,a,b)=>NUM[a]+NUM[b]).replace(/\b[a-z]+\b/g,NUMW)
+    .replace(/\b(hall|center|centre|lab|pbl|osce) (number |no )?(to|too|for|won|wan|van)\b(?= *$)/g,(m,a,b,c)=>a+" "+({to:2,too:2,for:4}[c]||1)).replace(/\bp b l\b/g,"pbl").replace(/\bl h\b/g,"lh").replace(/\b(tests?)\b/g,"testing").replace(/\bexams\b/g,"exam")
+    .replace(/\b(i am|i m|im|now|right|at|in|near|inside|outside|the|please|take me|navigate|guide|me|bring|go|going|to|where is|show me|i want|i need|find|my|place|is|room|number|no|of|and|a|an)\b/g," "));}
+/* words of the name (a) and all other words that lead to the place (b) */
+function words(r){if(r.wa)return r;const L=/^(lh|pbl)(\d+)$/.exec(r.id),w=s=>norm(s.replace(/[’']s\b/g,"s")).split(" ").filter(Boolean);r.wa=w(r.name+" "+(r.short&&r.short.length>1?r.short:"")).concat(L?L[1]==="lh"?["lh","hall","lecture",L[2],L[0]]:["pbl",L[2],L[0]]:[]);r.wb=r.wa.concat(w((r.also||"")+" "+r.id.replace(/-/g," ")));return r;}
+const fits=(t,W)=>/^\d+$|^(lh|pbl)\d+$/.test(t)?W.includes(t):W.some(w=>w.startsWith(t)||t.length>3&&w===t.replace(/s$/,""));
+const near1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1);};
+/* {sure: one place is meant, L: the places that fit, best first} */
+function which(text,among){const q=tidy(text),T=q.split(" ").filter(Boolean);if(!T.length)return{sure:false,L:[]};
+  const wc=wcAsk(text)!=null,P=(among||R).filter(r=>wc||r.type!=="toilet").map(words),A=P.filter(r=>T.every(t=>fits(t,r.wa))),B=P.filter(r=>T.every(t=>fits(t,r.wb)));
+  const names=r=>[r.name,r.short||""].map(s=>norm(s)),exact=r=>names(r).includes(q),starts=r=>names(r).some(s=>(s+" ").startsWith(q+" ")),vague=r=>r.vague&&!new RegExp(r.vague).test(q);
+  let L=(A.length?A:B).slice();const rank=r=>exact(r)?0:starts(r)?1:2;L.sort((a,b)=>rank(a)-rank(b)||(a.type==="exit")-(b.type==="exit")||(b.type==="hall")-(a.type==="hall"));
+  if(among)return{sure:L.length===1,L};
+  if(L.length&&vague(L[0])){L=L.concat(B.filter(r=>!L.includes(r)));L.sort((a,b)=>(b.type==="hall")-(a.type==="hall")||(a.type==="exit")-(b.type==="exit"));return{sure:false,L};}
+  if(L.length){return{sure:L.length===1||L.filter(exact).length===1,L};}
+  /* nothing fits every word: offer the closest names, and never set off by itself */
+  const G=T.filter(t=>t.length>2&&!/^\d+$/.test(t)),S=P.map(r=>({r,n:G.reduce((n,t)=>n+(fits(t,r.wb)?1:t.length>4&&r.wb.some(w=>w.length>3&&near1(t,w))?.8:0),0)+T.filter(t=>/^\d+$/.test(t)&&r.wa.includes(t)).length*.5})).filter(x=>x.n>=Math.max(.8,G.length/2)).sort((a,b)=>b.n-a.n);
+  return{sure:false,L:S.filter(x=>x.n>=S[0].n-.3).map(x=>x.r)};}
+/* the answer to "Which one do you mean?": a name, "the first one", or a number */
+function answer(text,O){const m=/\b(first|1st|second|2nd|third|3rd|last)\b(?! floor)/i.exec(text);if(m&&!/\bfloor\b/i.test(text)){const i={f:0,1:0,s:1,2:1,t:2,3:2}[m[1][0].toLowerCase()];return(m[1].toLowerCase()==="last"?O[O.length-1]:O[i])||null;}const w=which(text,O);return w.sure?w.L[0]:null;}
+function askWhich(L,text){S.opts=L.slice(0,8).map(r=>r.id);S.q=text;const q=$("#q"),l=$("#list");if(q)q.value=text;if(l)l.innerHTML=listHTML();$("#sheet").classList.add("typing");
+  const n=L.slice(0,3).map(r=>r.name.replace(/ \(.*\)/,"").replace(/ – /g,", "));VO.say("Which one do you mean? "+(n.length>1?n.slice(0,-1).join(", ")+", or "+n[n.length-1]:n[0])+(L.length>3?". There are more on the list.":"?"));}
 const fname=f=>!f?"Choose where you are":f.room?f.room.name:f.gps||f.me?"My location":"My place on the map";
 const badge=r=>`<i class="sw" style="background:var(--z${r.zone}h)">${r.num||I.pin}</i>`;
 const item=(r,d="",both=false)=>`<li><button class="item" data-pick="${r.id}">${badge(r)}${fl(r.door)||both?`<span><b>${esc(r.name)}</b><span class="muted">${cap(FLOOR[fl(r.door)])}</span></span>`:`<b>${esc(r.name)}</b>`}${d?`<span class="d">${d}</span>`:""}</button></li>`;
 /* nothing is listed until the visitor types */
-function listHTML(){const n=S.q.trim();if(!n)return"";const L=find(n).slice(0,14),k=S.view==="home"?wcAsk(n):null;
+function listHTML(){const n=S.q.trim();if(!n)return"";const L=S.opts?S.opts.map(id=>byId[id]):find(n).slice(0,14),k=S.opts?null:S.view==="home"?wcAsk(n):null;
   if(k!=null)return`<ul>${wcList(k)}${L.filter(r=>r.type!=="toilet").map(r=>item(r)).join("")}</ul>`;
   if(!L.length)return`<p class="note muted">No place matches “${esc(n)}”. Try a number such as 14, or a word such as pharmacy or toilet.</p>`;
   const home=S.view==="home"&&S.from,D0=home?spread(S.from).D:null,lim=home&&L.find(r=>limit(r.door)),D1=lim?spread(S.from,null,lim).D:null;
-  return`<ul>${L.map(r=>{const D=limit(r.door)?D1:D0;const g=byId[r.enter]||r;return item(r,D&&D.has(key(g.on.q))?mtr(D.get(key(g.on.q))):"");}).join("")}</ul>`;}
+  return`${S.opts?`<p class="which">${L.length>1?"Which one do you mean?":"Do you mean this place?"}</p>`:""}<ul>${L.map(r=>{const D=limit(r.door)?D1:D0;const g=byId[r.enter]||r;return item(r,D&&D.has(key(g.on.q))?mtr(D.get(key(g.on.q))):"",!!S.opts);}).join("")}</ul>`;}
 const finder=(ph,label)=>`<div class="find">${I.find}<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="${label}" placeholder="${ph}" value="${esc(S.q)}">${SR?`<button data-act="listen" aria-label="Say the place" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${I.mic}</button>`:""}</div>`;
+const floorRow=F=>`<div class="row ways" role="group" aria-label="The floor you are on">${[0,1].map(f=>`<button class="chip" data-onfloor="${f}" aria-pressed="${F===f}">${cap(FLOOR[f])}</button>`).join("")}</div>`;
 const shut=(a,l="Close")=>`<button class="x" data-act="${a}" aria-label="${l}">${I.x}</button>`;
 let lastView="";
 function render(){if(SVMODE){SV.render();return;}const e=$("#sheet"),bn=$("#banner"),v=S.view,w=v==="walk";let h="";document.body.classList.toggle("walking",w);bn.hidden=!w;e.classList.remove("typing","tall");
-  if(v==="confirm"){h=`<div class="head"><h1>Are you here?</h1><p class="muted" id="near">${nearText()}</p><div class="row" style="margin-top:14px"><button class="btn" data-act="yes">Yes, I am here</button><button class="btn alt" data-act="no">No</button></div><p class="muted" style="text-align:center;margin-top:10px">Or tap your exact spot on the map.</p></div>`;}
-  else if(v==="locate"){const out=GPS.near&&GPS.p&&GPS.acc<=15&&!inside(GPS.p,4);
-    h=`<div class="head"><div class="row"><h1 class="grow">Where are you now?</h1>${S.to||S.resume?shut("skiplocate"):""}</div><p class="muted">${S.note||"Tap your place on the map, or search for the room next to you."}</p>${finder("Room next to you","Search for the room next to you")}
+  if(v==="confirm"){h=`<div class="head"><h1>Are you here?</h1><p class="muted" id="near">${nearText()}</p>${floorRow(fl(guess()))}<div class="row" style="margin-top:14px"><button class="btn" data-act="yes">Yes, I am here</button><button class="btn alt" data-act="no">No</button></div><p class="muted" style="text-align:center;margin-top:10px">Or tap your exact spot on the map.</p></div>`;}
+  else if(v==="locate"){const out=GPS.near&&GPS.p&&GPS.acc<=15&&!fl(GPS.p)&&!inside(GPS.p,4);
+    h=`<div class="head"><div class="row"><h1 class="grow">Where are you now?</h1>${S.to||S.resume?shut("skiplocate"):""}</div><p class="muted">${S.note||"Tap your place on the map, or search for the room next to you."}</p>${floorRow(fl([V.cx]))}${finder("Room next to you","Search for the room next to you")}
     ${S.retry?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="retry">Turn on location</button></div>`:out?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="acceptgps">I am outside the building</button></div>`:""}</div><div class="scroll" id="list">${listHTML()}</div>`;}
   else if(v==="home")h=`<div class="head"><h1>Where do you want to go?</h1>${S.note?`<p class="muted">${S.note}</p>`:""}${finder("Lecture hall, office, toilet","Search for a place")}<button class="from" style="margin:10px 0 -8px" data-act="pickfrom"><i></i><b>${esc(fname(S.from))}</b><u>Change</u></button></div><div class="scroll" id="list">${listHTML()}</div>`;
   else if(v==="place"){const r=S.place;h=`<div class="head"><div class="row">${badge(r)}<h2 class="grow">${esc(r.name)}</h2>${shut("home")}</div><p class="muted">${cap(FLOOR[fl(r.door)])}${limit(r.door)?". "+limit(r.door).note:""}</p>${r.was?`<p class="muted">Marked ${r.was} on the older evacuation plan</p>`:""}<div class="row" style="margin-top:16px"><button class="btn" data-act="goto">Go here</button><button class="btn alt" data-act="iamhere">I am here</button></div></div>`;}
@@ -1402,17 +1433,17 @@ function wayHTML(){if(!S.trip.climbs)return"";const L=trip(S.from,S.to,"lift"),T
   return`<div class="row ways" role="group" aria-label="How to change floor">${[["stairs","Stairs",T],["lift","Lift",L]].map(([k,t,x])=>`<button class="chip" data-kind="${k}" aria-pressed="${now===k}">${IC[k]}${t}, ${tripMin(x)} min</button>`).join("")}</div>`;}
 /* the place GPS suggests, in words */
 const nearRoom=()=>{if(GPS.known&&byId[GPS.known.id])return byId[GPS.known.id];const g=guess();return R.filter(r=>r.type!=="toilet"&&!SKIPMARK.test(r.id)).sort((a,b)=>dist(a.door,g)-dist(b.door,g))[0];};
-const nearText=()=>{const r=nearRoom(),out=!inside(GPS.p,4)&&GPS.acc<=20&&!GPS.known;if(GPS.known)return`${GPS.known.mine?"Last time you were at":"You seem to be at"} <b style="color:var(--ink)">${esc(r.name)}</b>. Are you there now?`;return`GPS shows you ${out?"outside the building, ":""}near <b style="color:var(--ink)">${esc(r.type==="exit"&&r.id!=="main-entrance"?r.name.replace("Exit – ","the exit, "):r.name)}</b>.${out?"":" Indoors it can be wrong by about "+Math.max(25,Math.round(GPS.acc))+" m."}`;};
-function confirmText(){const e=$("#near");if(e)e.innerHTML=nearText();const q=guess(),c=cam(V).to(q),f=free();if(c[0]<f.l+30||c[0]>f.r-30||c[1]<f.t+30||c[1]>f.b-30)lookAt(q);}
+const nearText=()=>{const r=nearRoom(),out=!fl(GPS.p)&&!inside(GPS.p,4)&&GPS.acc<=20&&!GPS.known;if(GPS.known)return`${GPS.known.mine?"Last time you were at":"You seem to be at"} <b style="color:var(--ink)">${esc(r.name)}</b>. Are you there now?`;return`GPS shows you ${out?"outside the building, ":""}near <b style="color:var(--ink)">${esc(r.type==="exit"&&r.id!=="main-entrance"?r.name.replace("Exit – ","the exit, "):r.name)}</b>.${out?"":" Indoors it can be wrong by about "+Math.max(25,Math.round(GPS.acc))+" m."}`;};
+function confirmText(){const e=$("#near");if(e)e.innerHTML=nearText();if(GPS.hand)return;const q=guess(),c=cam(V).to(q),f=free();if(c[0]<f.l+30||c[0]>f.r-30||c[1]<f.t+30||c[1]>f.b-30)lookAt(q);}
 const lookAt=q=>fitTo([[q[0]-120,q[1]-110],[q[0]+120,q[1]+110]],1.8,4);
-function confirmPlace(){S.view="confirm";S.q="";S.note="";S.route=null;GPS.follow=false;hideToast();render();lookAt(guess());}
+function confirmPlace(){S.view="confirm";S.q="";S.opts=null;S.note="";S.route=null;GPS.follow=false;GPS.hand=false;hideToast();render();lookAt(guess());}
 const togo=()=>{const m=S.route.len-S.along+(S.trip?S.trip.legs.slice(S.n+1).reduce((n,r)=>n+r.len,0):0);return m<1.5&&!more()?"Arrived":mtr(m);};
 function calc(){const r=S.from&&S.to&&S.from.room!==S.to?plan(S.from,S.to):null;S.q="";S.note="";if(!r){S.route=null;S.from=null;return ask("Choose a different starting place.");}S.route=r;S.view="route";S.all=false;render();fitTo(r.pts,1.8,44);}
-function setTo(r,near){if(!near)S.near=null;S.kind=null;S.to=r;if(ME.p&&sharp()&&(ME.moved||!S.from||S.from.gps))S.from=here();S.from?calc():ask();}
+function setTo(r,near){if(!near)S.near=null;S.kind=null;S.opts=null;S.to=r;if(ME.p&&sharp()&&(ME.moved||!S.from||S.from.gps))S.from=here();S.from?calc():ask();}
 /* ask where the visitor is standing */
-function ask(note=""){S.view="locate";S.q="";S.note=note;S.route=null;GPS.follow=false;hideToast();render();const q=ME.man?ME.p:GPS.near&&guess();if(q)fitTo([[q[0]-190,q[1]-170],[q[0]+190,q[1]+170]],1.6,4);else fitAll();}
+function ask(note=""){S.view="locate";S.q="";S.opts=null;S.note=note;S.route=null;GPS.follow=false;hideToast();render();const q=ME.man?ME.p:GPS.near&&guess();if(q)fitTo([[q[0]-190,q[1]-170],[q[0]+190,q[1]+170]],1.6,4);else fitAll();}
 const weak=()=>ask();
-function setFrom(f){S.from=f;S.note="";S.retry=false;hideToast();if(S.near){const n=wcNear(f,S.near)[0];if(n)S.to=n.r;}setMe(f.at||(f.room?f.room.door:f.pt),!f.gps,!!f.gps);compass();motion(onSteps);
+function setFrom(f){S.from=f;S.note="";S.opts=null;S.retry=false;hideToast();if(S.near){const n=wcNear(f,S.near)[0];if(n)S.to=n.r;}setMe(f.at||(f.room?f.room.door:f.pt),!f.gps,!!f.gps);compass();motion(onSteps);
   if(S.to){calc();if(S.resume&&S.route)ACT.walk();}else{S.view="home";S.q="";render();GPS.follow=true;centre();VO.say((f.room?"You are at "+f.room.name+". ":"")+"Where do you want to go?");}S.resume=false;}
 const farNote=()=>{const e=byId[C.mainEntrance],m=P2M(e.door);return`You are ${GPS.far<1000?Math.round(GPS.far/10)*10+" m":(GPS.far/1000).toFixed(1)+" km"} from campus, so the route starts at the Main Entrance. <a style="color:var(--maroon);font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${(LAT0+m[1]/MY).toFixed(6)},${(LON0+m[0]/MX).toFixed(6)}">Directions to GMU</a>`;};
 /* after the location request has been answered */
@@ -1423,10 +1454,10 @@ function located(ok){splash(false);if(ME.man)return;S.retry=false;
 const splash=on=>$("#splash").classList.toggle("gone",!on);
 const status=t=>{$("#status").textContent=t;};
 const ACT={
-  home(){clearTimeout(S.adv);Object.assign(S,{resume:false,room:null,trip:null,climb:null,adv:null,near:null,kind:null,view:"home",route:null,to:null,place:null,q:"",note:""});if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}if(ME.p&&sharp())S.from=here();if(!S.from)return ask();render();fitAll();},
+  home(){clearTimeout(S.adv);Object.assign(S,{resume:false,room:null,trip:null,climb:null,adv:null,near:null,kind:null,view:"home",route:null,to:null,place:null,q:"",opts:null,note:""});if(S.lock){S.lock.release().catch(()=>{});S.lock=null;}if(ME.p&&sharp())S.from=here();if(!S.from)return ask();render();fitAll(fl([V.cx]));},
   goto(){setTo(S.place);}, iamhere(){S.to=null;setFrom({room:S.place});},
   pickfrom(){ask();}, listen(){listen();}, acceptgps(){setFrom({pt:GPS.p,gps:true});},
-  yes(){const g=guess(),k=GPS.known;if(k){learn(k.at,k.id);setFrom(byId[k.id]?{room:byId[k.id],at:k.at}:{pt:k.at});}else if(!inside(GPS.p,4)&&GPS.acc<=20)setFrom({pt:GPS.p,gps:true});else setFrom({pt:snap(g).q});},
+  yes(){const g=guess(),k=GPS.known;if(k){learn(k.at,k.id);setFrom(byId[k.id]?{room:byId[k.id],at:k.at}:{pt:k.at});}else if(!fl(GPS.p)&&!inside(GPS.p,4)&&GPS.acc<=20)setFrom({pt:GPS.p,gps:true});else setFrom({pt:snap(g).q});},
   no(){ask();},
   retry(){splash(true);status("Allow location when your phone asks");startGPS(located);},
   steps(){S.all=!S.all;render();},
@@ -1434,6 +1465,9 @@ const ACT={
     const man=!(S.from.gps&&GPS.near);S.view="walk";S.i=0;S.along=0;S.wrong=0;S.turned={};S.hold=null;S.held=0;S.early=0;S.bias=0;S.started=false;VO.said={};S.room=roomAt(ME.p)===S.from.room&&S.from.room||null;if(!S.room)setMe(S.route.pts[0],man,!man);else{ME.man=true;ME.ok=false;}GPS.follow=true;V.k=Math.max(V.k,1.5);if(S.route.via){startLeg(0);}else render();if(S.climb);else if(S.room){centre();VO.guide(true);}else moveTo(0);
     if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.lock=l).catch(()=>{});
     setTimeout(()=>{if(!MO.seen&&S.view==="walk")toast("This phone is not sharing its motion sensor, so the map cannot follow your steps. Press Next at each turn.",9000);},3000);},
+  /* the visitor is on the floor in view, not on the one the map had them on */
+  onfloor(){const F=fl([V.cx]),p=ground(ME.p).slice();if(F)p[0]+=OFF;const s=snap(p),w=S.view==="walk";clearTimeout(S.adv);S.adv=null;S.climb=null;RIDE=null;S.room=null;hideToast();S.resume=w;
+    if(s.d>25){GPS.fl=F;ask(`Tap your place on the ${FLOOR[F]}, or search for the room next to you.`);fitAll(F);render();return;}setFrom({pt:s.q});toast("Not your exact spot? Press "+(w?"Correct it.":"Change."),5000);},
   fixplace(){S.resume=S.view==="walk";ask();}, fixspot(){S.resume=true;ask();},
   skiplocate(){S.q="";S.note="";if(S.resume){S.resume=false;S.view="walk";if(!S.route)plan(S.from,S.to);GPS.follow=true;render();centre();}else if(S.from)calc();else ACT.home();},
   next(){GPS.follow=true;if(S.climb){climbed();return;}if(more()&&S.i===S.route.steps.length-1){RIDE?startLeg(S.n+1):beginRide();return;}if(S.room){leaveRoom();return;}S.started=true;if(S.hold&&!S.hold.start){const c=S.hold;release(c);moveTo(S.along+.6);return;}S.hold=null;S.held=0;const n=S.i+1;moveTo(n===S.route.steps.length-1?S.route.len:alongOf(S.route.steps[n].at).at);}, prev(){GPS.follow=true;S.hold=null;S.held=0;const n=S.i-1;for(const q in S.turned)if(+q>=n)delete S.turned[q];moveTo(n?alongOf(S.route.steps[n].at).at:0);},
@@ -1442,13 +1476,14 @@ const ACT={
 };
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.act)ACT[b.dataset.act]();
+  else if(b.dataset.onfloor)setFloor(+b.dataset.onfloor);
   else if(b.dataset.near)goNear(b.dataset.near);
   else if(b.dataset.kind){S.kind=b.dataset.kind;calc();}
   else if(b.dataset.pick){const r=byId[b.dataset.pick];if(S.view==="locate"){const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});}else setTo(r);}});
-$("#sheet").addEventListener("input",e=>{if(e.target.id!=="q")return;S.q=e.target.value;$("#list").innerHTML=listHTML();});
+$("#sheet").addEventListener("input",e=>{if(e.target.id!=="q")return;S.q=e.target.value;S.opts=null;$("#list").innerHTML=listHTML();});
 $("#sheet").addEventListener("focusin",e=>{if(e.target.id==="q"&&!wide())$("#sheet").classList.add("typing");});
 $("#sheet").addEventListener("focusout",e=>{if(e.target.id==="q")setTimeout(()=>{if(document.activeElement!==$("#q")&&!S.q.trim())$("#sheet").classList.remove("typing");},150);});
-$("#sheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"&&S.q.trim()){const k=S.view==="home"?wcAsk(S.q):null;if(k==="")return;const b=$("#list [data-near],#list [data-pick]");if(b)b.click();}});
+$("#sheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"&&S.q.trim()){const k=S.view==="home"?wcAsk(S.q):null;if(k==="")return;if(k==null&&!S.opts){const w=which(S.q);if(w.L.length){if(!w.sure){askWhich(w.L,S.q);return;}$("#q").blur();const r=w.L[0];if(S.view==="home"){setTo(r);return;}const B=r.box&&big(r),at=B?[(B[0]+B[2])/2,(B[1]+B[3])/2]:r.door;learn(at,r.id);setFrom({room:r,at});return;}}else if(S.opts&&S.opts.length>1)return;const b=$("#list [data-near],#list [data-pick]");if(b)b.click();}});
 const vb=()=>$("#voice").setAttribute("aria-pressed",VO.on);vb();
 $("#voice").onclick=()=>{VO.on=!VO.on;store.set("gmu-voice",VO.on);vb();if(VO.on){VO.say(S.view==="walk"?S.route.steps[S.i].head:"Spoken directions are on.");toast("Spoken directions are on.",2500);}else{try{speechSynthesis.cancel();}catch(e){}toast("Spoken directions are off.",2500);}};
 const tb=()=>{$("#tilt").textContent=FLAT?"3D":"2D";};tb();if(SVMODE)$("#tilt").hidden=true;
