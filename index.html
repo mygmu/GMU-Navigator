@@ -146,6 +146,9 @@ const CAMPUS = {
   {id:"reception", desk:1, name:"Reception", type:"facility", zone:1, box:[995,1496,1024,1504], door:[1010,1505], also:"help desk information"},
   {id:"admin-lobby", open:1, name:"Gulf Medical University – Main Entrance and Reception Area", short:"Main Entrance and Reception", type:"facility", zone:1, box:[967,1504,1031,1561], door:[967,1532], also:"lobby gmu front"},
   {id:"waiting", open:1, name:"Waiting Area – near the Main Entrance", short:"Waiting", type:"facility", zone:1, box:[984,1395,1050,1406], door:[1010,1406]},
+  /* Next building. The position comes from GPS, so the door and the outline are approximate until checked on site. CHECK */
+  {id:"hospital", name:"Thumbay University Hospital", type:"facility", zone:3, box:[2040,1290,2420,1640], door:[2040,1350], also:"medicity clinic next building"},
+  {id:"food-court", enter:"hospital", level:"Thumbay University Hospital, basement", inside:"Then go down to the basement", name:"Food Court", type:"facility", zone:1, pin:[2040,1350], door:[2040,1350], also:"thumbay foodcourt cafeteria canteen restaurant restaurants eat eating lunch breakfast dinner meal hospital basement"},
   {id:"cafe", name:"Blends & Brews Express", short:"Blends & Brews", type:"facility", zone:2, box:[1114,1190,1173,1274], door:[1170,1274], also:"coffee cafe food canteen"},
   {id:"common-male", name:"Male Common Room", type:"facility", zone:2, box:[1187,1190,1245,1274], door:[1195,1274], also:"boys"},
   {id:"common-female", name:"Female Common Room", type:"facility", zone:1, box:[811,1194,883,1278], door:[821,1278], also:"girls ladies"},
@@ -388,7 +391,8 @@ const CAMPUS = {
     [[998,1060],[1111,1060],[1111,948],[1358,948]],
     [[1036,1258],[998,1258]],
     [[596,948],[438,948],[428,904],[400,886],[336,886],[322,930],[279,930]],
-    [[1402,948],[1546,948],[1546,900],[1606,900],[1648,905],[1655,884]], [[1648,905],[1686,902]]
+    [[1402,948],[1546,948],[1546,900],[1606,900],[1648,905],[1655,884]], [[1648,905],[1686,902]],
+    [[1546,948],[1640,1040],[2040,1350]]                                /* to Thumbay University Hospital. CHECK */
   ],
 
   /* Drawing only */
@@ -566,7 +570,7 @@ const $=s=>document.querySelector(s), C=CAMPUS, R=C.rooms, byId={};
 /* ---------- Two floors ----------
    The first floor uses the same grid as the ground floor. Inside this page it is kept OFF units to the right, so
    distances, doors and paths of the two floors never mix. Only the lifts and stairs in CAMPUS.links join them. */
-const OFF=4000, fl=p=>p[0]>2000?1:0, FLOOR=["ground floor","first floor"], cap=t=>t[0].toUpperCase()+t.slice(1);
+const OFF=4000, fl=p=>p[0]>3000?1:0, FLOOR=["ground floor","first floor"], cap=t=>t[0].toUpperCase()+t.slice(1);
 const ground=p=>fl(p)?[p[0]-OFF,p[1]]:p;
 {const F=C.first,pt=p=>[p[0]+OFF,p[1]],bx=b=>b.map((v,i)=>i===0||i===2?v+OFF:v);
   for(const r of F.rooms){r.door=pt(r.door);if(r.label)r.label=pt(r.label);if(r.box)r.box=bx(r.box);if(r.more)r.more=r.more.map(bx);R.push(r);}
@@ -668,7 +672,7 @@ const CLIMB={stairs:35,lift:40};                 // what a change of floor count
 const same=(p,q)=>key(p)===key(q);
 function trip(from,to,kind){
   /* some places are reached through one entrance (the Testing Center): lead there, unless the visitor is already inside */
-  const E=to.enter&&byId[to.enter];if(E&&E!==from.room&&!(from.room&&from.room.enter===to.enter)){const t=trip(from,E,kind);if(!t)return null;const g=t.legs[t.legs.length-1],z=g.steps[g.steps.length-1];z.head=E.type==="exit"?"Go in through the "+E.name:"Go into "+E.name;z.sub=to.name+" is inside";g.to=to;t.to=to;return t;}
+  const E=to.enter&&byId[to.enter];if(E&&E!==from.room&&!(from.room&&from.room.enter===to.enter)){const t=trip(from,E,kind);if(!t)return null;const g=t.legs[t.legs.length-1],z=g.steps[g.steps.length-1];z.head=E.type==="exit"?"Go in through the "+E.name:"Go into "+E.name;z.sub=to.inside||to.name+" is inside";g.to=to;t.to=to;return t;}
 const s=spread(from,kind,to);let k=key(to.on.q);if(!s.D.has(k))return null;const P=[];while(k){P.unshift(s.G.get(k).p);k=s.prev.get(k);}
   const legs=[];let f=from,via=null;
   for(let i=1;i<P.length;i++)if(fl(P[i])!==fl(P[i-1])){const l=LINKS.find(l=>same(l.a.on.q,P[i-1])&&same(l.b.on.q,P[i])||same(l.b.on.q,P[i-1])&&same(l.a.on.q,P[i])),up=fl(P[i]),A=up?l.a:l.b,B=up?l.b:l.a,v={k:l.k,up,A,B};
@@ -1211,7 +1215,7 @@ const VO={on:store.get("gmu-voice")!==false,said:{},
   /* called whenever the dot moves along the route */
   guide(changed){const T=S.route.steps,i=S.i,s=T[i],n=T[i+1],low=t=>/^(After|Turn|Bear|Go|Leave|Walk)/.test(t)?t[0].toLowerCase()+t.slice(1):t;
     if(changed||!VO.said["s"+i]){VO.said["s"+i]=1;
-      if(!n){if(more())return;VO.say(`You have arrived. ${s.head}.`);return;}
+      if(!n){if(more())return;VO.say(S.to&&S.to.inside?`${s.head}. ${S.to.inside}.`:`You have arrived. ${s.head}.`);return;}
       const act=s.head.replace(/^After [^,]+, /,"").replace(/ near .*$/,"");
       VO.say(i===0?`${s.head}, then ${s.go}.`:VO.said["p"+i]?`Now ${low(act)}${s.into}, and ${s.go}.`:`${s.head}${s.into}, and ${s.go}.`);return;}
     if(!n)return;const at=x=>x===T[T.length-1]?S.route.len:alongOf(x.at).at,left=at(n)-S.along,whole=at(n)-at(s);
@@ -1276,7 +1280,7 @@ function moveTo(d){S.along=Math.max(0,Math.min(S.route.len,d));ME.p=routeAt(S.al
   const ch=i!==S.i;if(ch){S.i=i;render();if(navigator.vibrate)navigator.vibrate(120);}else{const e=$("#left");if(e)e.textContent=leftText();const t=$("#togo");if(t)t.textContent=togo();}
   if(GPS.follow)centre();draw();if(S.view==="walk")VO.guide(ch);
   if(S.view==="walk"&&more()&&!S.adv&&S.route.len-S.along<1.2)S.adv=setTimeout(()=>{S.adv=null;if(S.view==="walk"&&more())beginRide();},1000);}
-const leftText=()=>{if(S.climb)return S.climb.v.k==="lift"?"Walk on when the doors open":"Keep climbing, the map will follow".replace("climbing",S.climb.v.up?"climbing":"going down");if(S.room)return"First walk to the door, "+mtr(dist(ME.p,S.room.door));if(S.hold)return S.hold.start?S.hold.word:S.hold.word+" to continue";const n=S.route.steps[S.i+1];return n?mtr(Math.max(0,(S.i+1===S.route.steps.length-1?S.route.len:alongOf(n.at).at)-S.along))+(S.i+1===S.route.steps.length-1?(more()?" to the "+S.route.out.k:" to go"):" to the next turn"):RIDE?"The lift is going "+(RIDE.v.up?"up":"down"):more()?"The map changes to the "+FLOOR[+S.route.out.up]+" now":"You have arrived";};
+const leftText=()=>{if(S.climb)return S.climb.v.k==="lift"?"Walk on when the doors open":"Keep climbing, the map will follow".replace("climbing",S.climb.v.up?"climbing":"going down");if(S.room)return"First walk to the door, "+mtr(dist(ME.p,S.room.door));if(S.hold)return S.hold.start?S.hold.word:S.hold.word+" to continue";const n=S.route.steps[S.i+1];return n?mtr(Math.max(0,(S.i+1===S.route.steps.length-1?S.route.len:alongOf(n.at).at)-S.along))+(S.i+1===S.route.steps.length-1?(more()?" to the "+S.route.out.k:" to go"):" to the next turn"):RIDE?"The lift is going "+(RIDE.v.up?"up":"down"):more()?"The map changes to the "+FLOOR[+S.route.out.up]+" now":S.to&&S.to.inside||"You have arrived";};
 /* ---------- Moving inside a room ----------
    Inside a room the dot follows the compass freely (around tables, for example) and cannot pass a wall.
    It reaches the corridor only through the door. */
@@ -1402,7 +1406,9 @@ function askWhich(L,text){S.opts=L.slice(0,8).map(r=>r.id);S.q=text;const q=$("#
   const n=L.slice(0,3).map(r=>r.name.replace(/ \(.*\)/,"").replace(/ – /g,", "));VO.say("Which one do you mean? "+(n.length>1?n.slice(0,-1).join(", ")+", or "+n[n.length-1]:n[0])+(L.length>3?". There are more on the list.":"?"));}
 const fname=f=>!f?"Choose where you are":f.room?f.room.name:f.gps||f.me?"My location":"My place on the map";
 const badge=r=>`<i class="sw" style="background:var(--z${r.zone}h)">${r.num||I.pin}</i>`;
-const item=(r,d="",both=false)=>`<li><button class="item" data-pick="${r.id}">${badge(r)}${fl(r.door)||both?`<span><b>${esc(r.name)}</b><span class="muted">${cap(FLOOR[fl(r.door)])}</span></span>`:`<b>${esc(r.name)}</b>`}${d?`<span class="d">${d}</span>`:""}</button></li>`;
+/* where a place is: its floor, or the other building it is in */
+const where=r=>r.level||(r.id==="hospital"?"Next building":cap(FLOOR[fl(r.door)]));
+const item=(r,d="",both=false)=>`<li><button class="item" data-pick="${r.id}">${badge(r)}${fl(r.door)||r.level||both?`<span><b>${esc(r.name)}</b><span class="muted">${where(r)}</span></span>`:`<b>${esc(r.name)}</b>`}${d?`<span class="d">${d}</span>`:""}</button></li>`;
 /* nothing is listed until the visitor types */
 function listHTML(){const n=S.q.trim();if(!n)return"";const L=S.opts?S.opts.map(id=>byId[id]):find(n).slice(0,14),k=S.opts?null:S.view==="home"?wcAsk(n):null;
   if(k!=null)return`<ul>${wcList(k)}${L.filter(r=>r.type!=="toilet").map(r=>item(r)).join("")}</ul>`;
@@ -1419,9 +1425,9 @@ function render(){if(SVMODE){SV.render();return;}const e=$("#sheet"),bn=$("#bann
     h=`<div class="head"><div class="row"><h1 class="grow">Where are you now?</h1>${S.to||S.resume?shut("skiplocate"):""}</div><p class="muted">${S.note||"Tap your place on the map, or search for the room next to you."}</p>${floorRow(fl([V.cx]))}${finder("Room next to you","Search for the room next to you")}
     ${S.retry?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="retry">Turn on location</button></div>`:out?`<div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="acceptgps">I am outside the building</button></div>`:""}</div><div class="scroll" id="list">${listHTML()}</div>`;}
   else if(v==="home")h=`<div class="head"><h1>Where do you want to go?</h1>${S.note?`<p class="muted">${S.note}</p>`:""}${finder("Lecture hall, office, toilet","Search for a place")}<button class="from" style="margin:10px 0 -8px" data-act="pickfrom"><i></i><b>${esc(fname(S.from))}</b><u>Change</u></button></div><div class="scroll" id="list">${listHTML()}</div>`;
-  else if(v==="place"){const r=S.place;h=`<div class="head"><div class="row">${badge(r)}<h2 class="grow">${esc(r.name)}</h2>${shut("home")}</div><p class="muted">${cap(FLOOR[fl(r.door)])}${limit(r.door)?". "+limit(r.door).note:""}</p>${r.was?`<p class="muted">Marked ${r.was} on the older evacuation plan</p>`:""}<div class="row" style="margin-top:16px"><button class="btn" data-act="goto">Go here</button><button class="btn alt" data-act="iamhere">I am here</button></div></div>`;}
+  else if(v==="place"){const r=S.place;h=`<div class="head"><div class="row">${badge(r)}<h2 class="grow">${esc(r.name)}</h2>${shut("home")}</div><p class="muted">${where(r)}${limit(r.door)?". "+limit(r.door).note:""}</p>${r.was?`<p class="muted">Marked ${r.was} on the older evacuation plan</p>`:""}<div class="row" style="margin-top:16px"><button class="btn" data-act="goto">Go here</button><button class="btn alt" data-act="iamhere">I am here</button></div></div>`;}
   else if(v==="route"){const r=S.route;h=`<div class="head"><div class="row"><h2 class="grow">${esc(S.to.name)}</h2><button class="x" style="margin-right:0" data-act="share" aria-label="Share this route">${ic('<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>')}</button>${shut("home","Close directions")}</div>
-    <p class="muted">${tripMin(S.trip)} min walk, ${mtr(S.trip.len)}${S.trip.climbs||fl(S.to.door)?", on the "+FLOOR[fl(S.to.door)]:""}</p>${limit(S.to.door)?`<p class="muted">${limit(S.to.door).note}</p>`:""}${wayHTML()}<button class="from" data-act="pickfrom"><i></i><b>${esc(fname(S.from))}</b><u>Change</u></button>
+    <p class="muted">${tripMin(S.trip)} min walk, ${mtr(S.trip.len)}${S.to.level?", in "+S.to.level:S.trip.climbs||fl(S.to.door)?", on the "+FLOOR[fl(S.to.door)]:""}</p>${limit(S.to.door)?`<p class="muted">${limit(S.to.door).note}</p>`:""}${wayHTML()}<button class="from" data-act="pickfrom"><i></i><b>${esc(fname(S.from))}</b><u>Change</u></button>
     <div class="row" style="margin-top:8px"><button class="btn" data-act="walk">Start</button><button class="btn alt" style="flex:none" data-act="steps" aria-expanded="${S.all}">${S.all?"Hide steps":"Steps"}</button></div></div>
     ${S.all?`<div class="scroll"><ol class="steps">${S.trip.legs.flatMap((g,i)=>(i===0&&g.via?[{head:climbText(g.via),ic:g.via.k,sub:""}]:[]).concat(g.steps)).map(s=>`<li>${IC[s.ic]}<span><b>${esc(s.head)}</b><span class="muted">${s.sub}</span></span></li>`).join("")}</ol></div>`:""}`;}
   else if(w){const r=S.route,s=r.steps[S.i],last=S.i===r.steps.length-1&&!more(),c=S.climb;
